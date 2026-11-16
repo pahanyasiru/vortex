@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE hibernate-configuration PUBLIC
+    "-//Hibernate/Hibernate Configuration DTD//EN"
+    "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+<hibernate-configuration>
+  <session-factory>
+    <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
+    <property name="hibernate.dialect">org.hibernate.dialect.MySQLDialect</property>
+    <property name="hibernate.connection.url">jdbc:mysql://localhost:3306/vortex?useSSL=false&amp;allowPublicKeyRetrieval=true</property>
+    <property name="hibernate.connection.username">root</property>
+    <property name="hibernate.connection.password">P@h@n123</property>
+    <property name="hibernate.hbm2ddl.auto">validate</property>
+    <property name="hibernate.show_sql">true</property>
+
+    <mapping class="lk.vortex.entity.UserRole"/>
+    <mapping class="lk.vortex.entity.User"/>
+    <mapping class="lk.vortex.entity.UserAddress"/>
+    <mapping class="lk.vortex.entity.Category"/>
+    <mapping class="lk.vortex.entity.Gender"/>
+    <mapping class="lk.vortex.entity.Size"/>
+    <mapping class="lk.vortex.entity.Color"/>
+    <mapping class="lk.vortex.entity.Product"/>
+    <mapping class="lk.vortex.entity.ProductImage"/>
+    <mapping class="lk.vortex.entity.Stock"/>
+    <mapping class="lk.vortex.entity.Cart"/>
+    <mapping class="lk.vortex.entity.Keywords"/>
+    <mapping class="lk.vortex.entity.OrderStatus"/>
+    <mapping class="lk.vortex.entity.Order"/>
+    <mapping class="lk.vortex.entity.OrderItem"/>
+  </session-factory>
+</hibernate-configuration>

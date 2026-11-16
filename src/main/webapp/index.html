@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VORTEX — Premium Technical Apparel</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        vortexDark: '#0a0a0c',
+                        vortexLight: '#f6f6f7',
+                        vortexMuted: '#888892',
+                        vortexSubtle: '#575760',
+                        vortexBorder: '#eaeaea'
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="store.css">
+</head>
+
+<body class="bg-white text-vortexDark font-sans antialiased overflow-x-hidden w-full">
+
+    <div class="preloader-track" id="preloaderTrack">
+        <div class="preloader-bar" id="preloaderBar"></div>
+    </div>
+
+    <header class="site-header" id="header">
+        <div class="w-full max-w-7xl mx-auto flex items-center justify-between">
+            <a href="index.html" class="brand-logo">
+                <img src="vortex logo2.png" alt="VORTEX" class="h-6 md:h-7 w-auto object-contain">
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="shop.html?category=sportswear" class="nav-item">Sportswear</a></li>
+                <li><a href="shop.html?category=tees" class="nav-item">Heavyweight Tees</a></li>
+                <li><a href="shop.html?category=outerwear" class="nav-item">Designer Capsule</a></li>
+                <li><a href="shop.html" class="nav-item">Catalog</a></li>
+                <li><a href="auth.html" class="nav-item" id="nav-auth-btn">SIGN IN</a></li>
+            </ul>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <button class="action-btn" title="Search Catalog" onclick="openSearchModal()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
+
+                <a href="auth.html" class="action-btn nav-user-btn" id="navUserBtn" title="Account / Sign In"
+                    onclick="handleNavUserClick(event)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </a>
+
+                <a href="cart.html" class="action-btn" title="Shopping Bag">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span class="action-badge" id="cartBadge">2</span>
+                </a>
+
+                <button class="menu-toggle" onclick="toggleMobileNav()">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <section class="video-hero-track" id="heroTrack">
+        <div class="sticky-viewport">
+            <img src="frames/frame_001.webp" id="heroFallbackImg" class="hero-fallback-img" alt="Vortex T-Shirt">
+
+            <canvas id="heroCanvas" class="hero-canvas"></canvas>
+
+            <div class="hero-overlay-gradient"></div>
+
+            <div class="hero-stage-container">
+                <div class="hero-slot hero-slot-left">
+                    <div class="hero-text-block hero-text-left" id="stage1Left">
+                        <div class="hero-tag-wrap">
+                            <span class="hero-tag-pill">Collection 01 / SS26</span>
+                        </div>
+                        <h1 class="hero-title">Engineered<br>Motion.</h1>
+                        <p class="hero-sub">Architectural cutting meets ultra-dense 320 GSM Peruvian Pima cotton.</p>
+                    </div>
+
+                    <div class="hero-text-block hero-text-left" id="stage2Left">
+                        <div class="hero-tag-wrap">
+                            <span class="hero-tag-pill">Aerodynamic Matrix</span>
+                        </div>
+                        <h2 class="hero-title">Kinetic<br>Precision.</h2>
+                        <p class="hero-sub">Ergonomically paneled silhouette with 3M reflective micro-accents for
+                            unhindered motion.</p>
+                    </div>
+                </div>
+
+                <div class="hero-slot hero-slot-right">
+                    <div class="hero-text-block hero-text-right" id="stage1Right">
+                        <div class="hero-metric">320 GSM</div>
+                        <div class="hero-metric-label">Heavyweight Structure</div>
+                        <p class="hero-sub">Crafted for athletes, young visionaries, and high-intensity modern life.</p>
+                    </div>
+
+                    <div class="hero-text-block hero-text-right" id="stage2Right">
+                        <div class="hero-metric">0-TORQUE</div>
+                        <div class="hero-metric-label">Warp-Knit Elasticity</div>
+                        <p class="hero-sub">Four-way stretch retention designed to withstand high-velocity athletic
+                            performance.</p>
+                    </div>
+                </div>
+
+                <div class="hero-slot-center" id="heroSingleCenter">
+                    <div class="hero-tag-wrap mb-3">
+                        <span class="hero-tag-pill">The Definitive System</span>
+                    </div>
+                    <h2 class="single-title">Pure Performance.<br>Redefined.</h2>
+                    <p class="single-sub">Laboratory-grade textiles forged with architectural minimalism.</p>
+                </div>
+            </div>
+
+            <div class="scroll-hint" id="scrollHint">
+                <span>Scroll to Explore</span>
+                <div class="scroll-track-line"></div>
+            </div>
+        </div>
+    </section>
+
+    <main class="catalog-section" id="catalog">
+        <div class="catalog-header">
+            <div class="catalog-title-wrap">
+                <h2 class="catalog-title">Categories</h2>
+            </div>
+        </div>
+
+        <div class="catalog-filter-bar">
+            <button class="filter-btn active" onclick="filterCategory('all', this)">All Pieces</button>
+            <button class="filter-btn" onclick="filterCategory('tees', this)">Heavyweight Tees</button>
+            <button class="filter-btn" onclick="filterCategory('sportswear', this)">Sportswear Core</button>
+            <button class="filter-btn" onclick="filterCategory('outerwear', this)">Designer Outerwear</button>
+        </div>
+
+        <div class="categories-grid">
+            <div class="category-card" data-category="tees" onclick="openCategoryModal('01')">
+                <div class="card-header-bar">
+                    <span class="card-num">01</span>
+                    <span class="card-badge">320 GSM Heavyweight</span>
+                </div>
+                <div class="card-image-box">
+                    <img src="assets/tee.jpg" alt="Heavyweight Pima Tee" class="card-img" loading="lazy">
+                    <div class="card-hover-overlay">
+                        <button class="card-inspect-btn">Quick View</button>
+                    </div>
+                </div>
+                <div class="card-info">
+                    <div class="card-headline-group">
+                        <span class="card-category-label">Signature Tops</span>
+                        <h3 class="card-item-title">Heavyweight Pima Tee</h3>
+                        <p class="card-item-desc">Architectural boxy fit cut from 320 GSM Peruvian Pima cotton with
+                            double-needle ribbed collar.</p>
+                    </div>
+                    <div class="card-footer-bar">
+                        <span class="card-price">Rs. 14,000.00</span>
+                        <a href="product-detail.html?id=vtx-001" class="card-arrow-cta"
+                            onclick="event.stopPropagation()">
+                            <span>Inspect Piece</span>
+                            <span>→</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category-card" data-category="sportswear" onclick="openCategoryModal('02')">
+                <div class="card-header-bar">
+                    <span class="card-num">02</span>
+                    <span class="card-badge">Lab Performance</span>
+                </div>
+                <div class="card-image-box">
+                    <img src="assets/sportswear.jpg" alt="Sportswear Kinetic Top" class="card-img" loading="lazy">
+                    <div class="card-hover-overlay">
+                        <button class="card-inspect-btn">Quick View</button>
+                    </div>
+                </div>
+                <div class="card-info">
+                    <div class="card-headline-group">
+                        <span class="card-category-label">Athletic Matrix</span>
+                        <h3 class="card-item-title">Sportswear Kinetic Top</h3>
+                        <p class="card-item-desc">Thermoregulating compression matrix with laser-cut breathability and
+                            3M Scotchlite reflective banding.</p>
+                    </div>
+                    <div class="card-footer-bar">
+                        <span class="card-price">Rs. 18,500.00</span>
+                        <a href="product-detail.html?id=vtx-002" class="card-arrow-cta"
+                            onclick="event.stopPropagation()">
+                            <span>Inspect Piece</span>
+                            <span>→</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category-card" data-category="outerwear" onclick="openCategoryModal('03')">
+                <div class="card-header-bar">
+                    <span class="card-num">03</span>
+                    <span class="card-badge">Limited Run [01/250]</span>
+                </div>
+                <div class="card-image-box">
+                    <img src="assets/hoodie.jpg" alt="Architectural Zip Hoodie" class="card-img" loading="lazy">
+                    <div class="card-hover-overlay">
+                        <button class="card-inspect-btn">Quick View</button>
+                    </div>
+                </div>
+                <div class="card-info">
+                    <div class="card-headline-group">
+                        <span class="card-category-label">Capsule Outerwear</span>
+                        <h3 class="card-item-title">Architectural Zip Hoodie</h3>
+                        <p class="card-item-desc">480 GSM double-faced French terry with articulated ergonomic sleeves
+                            and matte anodized hardware.</p>
+                    </div>
+                    <div class="card-footer-bar">
+                        <span class="card-price">Rs. 29,500.00</span>
+                        <a href="product-detail.html?id=vtx-003" class="card-arrow-cta"
+                            onclick="event.stopPropagation()">
+                            <span>Inspect Piece</span>
+                            <span>→</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <section class="tech-spec-section">
+        <div class="tech-spec-inner">
+            <div class="tech-item">
+                <span class="tech-num">01 / MATERIAL ARCHITECTURE</span>
+                <h3 class="tech-title">320 GSM Pima Density</h3>
+                <p class="tech-desc">Sourced from the northern valleys of Peru. Long-staple fibers are carded and combed
+                    to create an indestructible yet silky structural hand feel.</p>
+            </div>
+            <div class="tech-item">
+                <span class="tech-num">02 / KINETIC MAPPING</span>
+                <h3 class="tech-title">360° Anatomical Cut</h3>
+                <p class="tech-desc">Calibrated using biomechanical motion analysis. Seam allowances are shifted off
+                    friction zones to guarantee zero chafing under intense movement.</p>
+            </div>
+            <div class="tech-item">
+                <span class="tech-num">03 / THERMOREGULATION</span>
+                <h3 class="tech-title">Micro-Airflow Matrix</h3>
+                <p class="tech-desc">Dynamic moisture dispersal fibers rapidly transport perspiration away from the
+                    epidermis while insulating core body temperature.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="newsletter-strip">
+        <h3 class="newsletter-title">Join The Vortex Community</h3>
+        <p class="newsletter-sub">Receive priority access to limited edition seasonal capsules and technical lookbooks.
+        </p>
+        <form class="newsletter-form"
+            onsubmit="event.preventDefault(); notify('Subscribed successfully'); this.reset();">
+            <input type="email" class="newsletter-input" placeholder="Enter your email address..." required>
+            <button type="submit" class="newsletter-submit">Subscribe</button>
+        </form>
+    </section>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-copy">
+                &copy; 2026 VORTEX APPAREL. ALL RIGHTS RESERVED.
+            </div>
+            <ul class="footer-links">
+                <li><a href="shop.html" class="footer-link">Catalog</a></li>
+                <li><a href="#" class="footer-link"
+                        onclick="notify('Shipping terms: Complimentary Global Delivery'); return false;">Shipping</a>
+                </li>
+                <li><a href="#" class="footer-link"
+                        onclick="notify('Care: Cold wash, flat dry only'); return false;">Care Guide</a></li>
+                <li><a href="#" class="footer-link"
+                        onclick="notify('Laboratory Testing: Zero-Torque Certification'); return false;">Lab Specs</a>
+                </li>
+            </ul>
+        </div>
+    </footer>
+
+    <div class="modal-backdrop" id="categoryModal" onclick="closeModalOnBackdrop(event)">
+        <div class="modal-box">
+            <button class="close-modal-btn" onclick="closeModal()" title="Close">✕</button>
+            <div class="modal-media-col">
+                <img src="assets/tee.jpg" alt="Product Preview" id="modalImg" class="modal-product-img">
+            </div>
+            <div class="modal-content-col">
+                <div>
+                    <span class="modal-tag" id="modalTag">Collection 01</span>
+                    <h3 class="modal-title" id="modalTitle">Heavyweight Pima Tee</h3>
+                    <div class="modal-price" id="modalPrice">Rs. 14,000.00</div>
+                    <p class="modal-desc" id="modalDesc">Product description will appear here.</p>
+
+                    <span class="size-selector-label">Select Size</span>
+                    <div class="size-grid">
+                        <button class="size-pill" data-size="S" onclick="selectSize(this)">S</button>
+                        <button class="size-pill active" data-size="M" onclick="selectSize(this)">M</button>
+                        <button class="size-pill" data-size="L" onclick="selectSize(this)">L</button>
+                        <button class="size-pill" data-size="XL" onclick="selectSize(this)">XL</button>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2 mt-4">
+                    <button class="modal-cta-btn" onclick="handleAddToCart()">Add to Bag</button>
+                    <a href="product-detail.html?id=vtx-001" id="modalDetailLink"
+                        class="text-xs uppercase tracking-wider text-center font-bold py-2 border border-black hover:bg-black hover:text-white transition">Full
+                        Product Specifications →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="search-overlay-modal" id="searchModal" onclick="closeSearchOnBackdrop(event)">
+        <div class="search-box-card">
+            <div class="search-input-wrap">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="searchInput" class="search-input-field"
+                    placeholder="Search products by keyword, GSM, cut..." onkeydown="handleSearchKey(event)">
+                <button class="action-btn" onclick="closeSearchModal()">✕</button>
+            </div>
+            <div class="search-shortcuts">
+                <div class="search-shortcut-title">Suggested Inquiries</div>
+                <div class="search-shortcut-tags">
+                    <a href="shop.html?search=Pima" class="search-shortcut-tag">320 GSM Pima</a>
+                    <a href="shop.html?category=sportswear" class="search-shortcut-tag">Kinetic Compression</a>
+                    <a href="shop.html?category=outerwear" class="search-shortcut-tag">French Terry Hoodie</a>
+                    <a href="shop.html?search=Cargo" class="search-shortcut-tag">Cordura Pant</a>
+                    <a href="shop.html" class="search-shortcut-tag">View All Products</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-msg" id="toast">Added to Bag</div>
+
+    <script src="cart.js"></script>
+    <script src="script.js"></script>
+    <script>
+        function openSearchModal() {
+            const m = document.getElementById('searchModal');
+            if (m) {
+                m.classList.add('active');
+                setTimeout(() => {
+                    const input = document.getElementById('searchInput');
+                    if (input) input.focus();
+                }, 100);
+            }
+        }
+        function closeSearchModal() {
+            const m = document.getElementById('searchModal');
+            if (m) m.classList.remove('active');
+        }
+        function closeSearchOnBackdrop(e) {
+            if (e.target.id === 'searchModal') closeSearchModal();
+        }
+        function handleSearchKey(e) {
+            if (e.key === 'Enter') {
+                const query = e.target.value.trim();
+                if (query) {
+                    window.location.href = `shop.html?search=${encodeURIComponent(query)}`;
+                }
+            }
+        }
+        function toggleMobileNav() {
+            const nav = document.querySelector('.nav-links');
+            if (nav) {
+                nav.classList.toggle('mobile-open');
+                if (nav.classList.contains('mobile-open')) {
+                    nav.style.display = 'flex';
+                    nav.style.flexDirection = 'column';
+                    nav.style.position = 'fixed';
+                    nav.style.top = '76px';
+                    nav.style.left = '0';
+                    nav.style.width = '100%';
+                    nav.style.background = '#ffffff';
+                    nav.style.padding = '24px';
+                    nav.style.borderBottom = '1px solid #eaeaea';
+                } else {
+                    nav.style.display = '';
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

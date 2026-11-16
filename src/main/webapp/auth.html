@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Authentication & Terminal Access — VORTEX</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        vortexDark: '#0a0a0c',
+                        vortexLight: '#f6f6f7',
+                        vortexMuted: '#888892',
+                        vortexSubtle: '#575760',
+                        vortexBorder: '#eaeaea'
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="store.css">
+</head>
+<body class="bg-gray-50 text-vortexDark font-sans antialiased overflow-x-hidden min-h-screen flex flex-col">
+
+    <header class="site-header" style="background: rgba(255, 255, 255, 0.95);">
+        <div class="w-full max-w-7xl mx-auto flex items-center justify-between">
+            <a href="index.html" class="brand-logo">
+                <img src="vortex logo2.png" alt="VORTEX" class="h-6 md:h-7 w-auto object-contain">
+            </a>
+
+            <div class="text-xs uppercase font-bold tracking-widest text-gray-500">
+                Account Login
+            </div>
+
+            <a href="shop.html" class="text-xs uppercase font-bold tracking-wider hover:underline">
+                Explore Collections →
+            </a>
+        </div>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center p-4 pt-28 pb-16">
+        <div class="w-full max-w-md bg-white border border-gray-200 rounded-xl p-8 shadow-sm">
+            <div class="text-center mb-6">
+                <span class="vtx-eyebrow">Join Vortex</span>
+                <h1 class="text-2xl font-extrabold tracking-tight" id="authHeaderTitle">Access Your Profile</h1>
+                <p class="text-xs text-gray-500 mt-1" id="authHeaderSub">Sign in to track and place your orders.</p>
+            </div>
+
+            <div class="flex border-b border-gray-200 mb-6" id="authTabsNav">
+                <button type="button" class="flex-1 pb-3 text-xs font-bold uppercase tracking-wider text-black border-b-2 border-black transition" id="tabBtnSignIn" onclick="switchAuthTab('signin')">
+                    Sign In
+                </button>
+                <button type="button" class="flex-1 pb-3 text-xs font-bold uppercase tracking-wider text-gray-400 border-b-2 border-transparent transition hover:text-black" id="tabBtnRegister" onclick="switchAuthTab('register')">
+                    Create Account
+                </button>
+            </div>
+
+            <form id="signInForm" onsubmit="handleSignInSubmit(event)">
+                <div class="vtx-form-group">
+                    <label class="vtx-label">Email</label>
+                    <input type="email" id="loginEmail" class="vtx-input" placeholder="Your Email Here" required>
+                </div>
+
+                <div class="vtx-form-group">
+                    <div class="flex items-center justify-between">
+                        <label class="vtx-label">Password</label>
+                        <a href="#" class="text-xs text-gray-400 hover:text-black hover:underline" onclick="switchAuthTab('forgot'); return false;">Forgot?</a>
+                    </div>
+                    <div class="relative">
+                        <input type="password" id="loginPassword" class="vtx-input pr-10" placeholder="••••••••" required>
+                        <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-black text-xs font-mono" onclick="togglePassVisibility('loginPassword')">SHOW</button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs mb-6">
+                    <label class="flex items-center gap-2 cursor-pointer text-gray-600">
+                        <input type="checkbox" id="rememberMeCheck" class="accent-black" checked>
+                        Remember me
+                    </label>
+                </div>
+
+                <button type="submit" class="vtx-btn block text-center" id="signInBtn">
+                    AUTHENTICATE & ENTER →
+                </button>
+            </form>
+
+            <form id="registerForm" class="hidden" onsubmit="handleRegisterSubmit(event)">
+                <div class="vtx-form-row">
+                    <div class="vtx-form-group">
+                        <label class="vtx-label">First Name *</label>
+                        <input type="text" id="regFirstName" class="vtx-input" placeholder="First Name" required>
+                    </div>
+                    <div class="vtx-form-group">
+                        <label class="vtx-label">Last Name *</label>
+                        <input type="text" id="regLastName" class="vtx-input" placeholder="Last Name" required>
+                    </div>
+                </div>
+
+                <div class="vtx-form-group">
+                    <label class="vtx-label">Email Address *</label>
+                    <input type="email" id="regEmail" class="vtx-input" placeholder="vance@example.com" required>
+                </div>
+
+                <div class="vtx-form-group">
+                    <label class="vtx-label">Mobile Contact *</label>
+                    <input type="tel" id="regPhone" class="vtx-input" placeholder="+94 77 123 4567" required>
+                </div>
+
+                <div class="vtx-form-group">
+                    <label class="vtx-label">Create Password *</label>
+                    <div class="relative">
+                        <input type="password" id="regPassword" class="vtx-input pr-10" placeholder="Minimum 8 characters" required>
+                        <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-black text-xs font-mono" onclick="togglePassVisibility('regPassword')">SHOW</button>
+                    </div>
+                </div>
+
+                <label class="flex items-start gap-2 text-xs text-gray-600 mb-6 cursor-pointer">
+                    <input type="checkbox" class="accent-black mt-0.5" required checked>
+                    <span>I agree to the Terms of Service, and Privacy Policy associated with Vortex.</span>
+                </label>
+
+                <button type="submit" class="vtx-btn block text-center" id="regBtn">
+                    SEND VERIFICATION CODE →
+                </button>
+            </form>
+
+            <div id="otpVerificationSection" class="hidden">
+                <div class="p-4 bg-gray-50 border border-gray-200 rounded text-center mb-6">
+                    <div class="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center mx-auto mb-2 text-sm">
+                        ✉
+                    </div>
+                    <p class="text-[11px] text-gray-500">
+                        A single-use 6-digit activation code was sent to <strong id="verificationEmailTarget">your email</strong>.
+                    </p>
+                </div>
+
+                <label class="vtx-label block text-center mb-2">Input 6-Digit Activation Key</label>
+                <div class="otp-container" id="otpBoxContainer">
+                    <input type="text" maxlength="1" class="otp-digit-input" autofocus oninput="handleOtpInput(this, 0)">
+                    <input type="text" maxlength="1" class="otp-digit-input" oninput="handleOtpInput(this, 1)">
+                    <input type="text" maxlength="1" class="otp-digit-input" oninput="handleOtpInput(this, 2)">
+                    <input type="text" maxlength="1" class="otp-digit-input" oninput="handleOtpInput(this, 3)">
+                    <input type="text" maxlength="1" class="otp-digit-input" oninput="handleOtpInput(this, 4)">
+                    <input type="text" maxlength="1" class="otp-digit-input" oninput="handleOtpInput(this, 5)">
+                </div>
+
+                <div class="text-center text-xs text-gray-500 mb-6">
+                    Resend code <span class="font-mono font-bold text-black" id="resendCountdown">0:45</span>
+                </div>
+
+                <button type="button" class="vtx-btn block text-center" id="verifyOtpBtn" onclick="verifyActivationCode()">
+                    VERIFY & ACTIVATE PROFILE →
+                </button>
+
+                <button type="button" class="text-xs uppercase font-bold tracking-wider text-gray-400 hover:text-black block mx-auto mt-4" onclick="switchAuthTab('register')">
+                    ← Change Email Address
+                </button>
+            </div>
+
+            <div id="forgotPasswordSection" class="hidden">
+                <div id="forgotStep1">
+                    <p class="text-xs text-gray-500 mb-6 leading-relaxed">
+                        Enter your registered email address to receive an official 6-digit password recovery security key via SMTP.
+                    </p>
+                    <div class="vtx-form-group">
+                        <label class="vtx-label">Registered Email</label>
+                        <input type="email" id="forgotEmail" class="vtx-input" placeholder="Your Email Here" required>
+                    </div>
+                    <button type="button" class="vtx-btn block text-center" id="sendForgotCodeBtn" onclick="handleSendForgotCode()">
+                        SEND RECOVERY CODE →
+                    </button>
+                </div>
+
+                <div id="forgotStep2" class="hidden">
+                    <div class="p-4 bg-gray-50 border border-gray-200 rounded text-center mb-6">
+                        <p class="text-[11px] text-gray-500">
+                            A 6-digit recovery code was dispatched to <strong id="forgotEmailTarget">your email</strong>.
+                        </p>
+                    </div>
+                    <div class="vtx-form-group">
+                        <label class="vtx-label">6-Digit Security Code</label>
+                        <input type="text" id="resetOtpCode" class="vtx-input text-center font-mono tracking-widest text-lg font-bold" maxlength="6" placeholder="••••••" required>
+                    </div>
+                    <div class="vtx-form-group">
+                        <label class="vtx-label">New Password</label>
+                        <div class="relative">
+                            <input type="password" id="resetNewPassword" class="vtx-input pr-10" placeholder="Minimum 6 characters" required>
+                            <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-black text-xs font-mono" onclick="togglePassVisibility('resetNewPassword')">SHOW</button>
+                        </div>
+                    </div>
+                    <div class="vtx-form-group">
+                        <label class="vtx-label">Confirm New Password</label>
+                        <div class="relative">
+                            <input type="password" id="resetConfirmPassword" class="vtx-input pr-10" placeholder="Re-enter new password" required>
+                            <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-black text-xs font-mono" onclick="togglePassVisibility('resetConfirmPassword')">SHOW</button>
+                        </div>
+                    </div>
+                    <button type="button" class="vtx-btn block text-center" id="resetPasswordBtn" onclick="handleResetPasswordSubmit()">
+                        CONFIRM NEW PASSWORD →
+                    </button>
+                </div>
+
+                <button type="button" class="text-xs uppercase font-bold tracking-wider text-gray-400 hover:text-black block mx-auto mt-6" onclick="switchAuthTab('signin')">
+                    ← Return to Sign In
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-copy">
+                &copy; 2026 VORTEX APPARELS. ALL RIGHTS RESERVED.
+            </div>
+            <ul class="footer-links">
+                <li><a href="shop.html" class="footer-link">Catalog</a></li>
+                <li><a href="admin/admin-login.html" class="footer-link">Admin Console</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script src="cart.js"></script>
+    <script>
+        let resendTimer = null;
+        let targetEmail = '';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            initRememberMe();
+            try {
+                const res = await fetch('api/auth/check');
+                const data = await res.json();
+                if (data.loggedIn) {
+                    window.location.href = 'profile.html';
+                }
+            } catch (err) {
+            }
+        });
+
+        function initRememberMe() {
+            const savedEmail = localStorage.getItem('vortex_remember_email');
+            const check = document.getElementById('rememberMeCheck');
+            const emailInput = document.getElementById('loginEmail');
+            if (savedEmail && emailInput) {
+                emailInput.value = savedEmail;
+                if (check) check.checked = true;
+            }
+        }
+
+        function switchAuthTab(tab) {
+            const btnSignIn = document.getElementById('tabBtnSignIn');
+            const btnRegister = document.getElementById('tabBtnRegister');
+            const formSignIn = document.getElementById('signInForm');
+            const formRegister = document.getElementById('registerForm');
+            const otpSection = document.getElementById('otpVerificationSection');
+            const forgotSection = document.getElementById('forgotPasswordSection');
+            const tabsNav = document.getElementById('authTabsNav');
+
+            otpSection.classList.add('hidden');
+            forgotSection.classList.add('hidden');
+
+            if (tab === 'signin') {
+                tabsNav.style.display = 'flex';
+                btnSignIn.className = 'flex-1 pb-3 text-xs font-bold uppercase tracking-wider text-black border-b-2 border-black transition';
+                btnRegister.className = 'flex-1 pb-3 text-xs font-bold uppercase tracking-wider text-gray-400 border-b-2 border-transparent transition hover:text-black';
+                formSignIn.classList.remove('hidden');
+                formRegister.classList.add('hidden');
+                document.getElementById('authHeaderTitle').textContent = 'Access Your Profile';
+                document.getElementById('authHeaderSub').textContent = 'Sign in to track orders, manage addresses, and access private capsules.';
+            } else if (tab === 'register') {
+                tabsNav.style.display = 'flex';
+                btnSignIn.className = 'flex-1 pb-3 text-xs font-bold uppercase tracking-wider text-gray-400 border-b-2 border-transparent transition hover:text-black';
+                btnRegister.className = 'flex-1 pb-3 text-xs font-bold uppercase tracking-wider text-black border-b-2 border-black transition';
+                formSignIn.classList.add('hidden');
+                formRegister.classList.remove('hidden');
+                document.getElementById('authHeaderTitle').textContent = 'Create Client Profile';
+                document.getElementById('authHeaderSub').textContent = 'Join the private community for priority access to technical releases.';
+            } else if (tab === 'forgot') {
+                tabsNav.style.display = 'none';
+                formSignIn.classList.add('hidden');
+                formRegister.classList.add('hidden');
+                forgotSection.classList.remove('hidden');
+                document.getElementById('authHeaderTitle').textContent = 'Account Recovery';
+                document.getElementById('authHeaderSub').textContent = 'Enter your registered email address to receive an official security key.';
+            }
+        }
+
+        function togglePassVisibility(id) {
+            const input = document.getElementById(id);
+            if (input) {
+                input.type = input.type === 'password' ? 'text' : 'password';
+            }
+        }
+
+        async function handleSignInSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const isRemember = document.getElementById('rememberMeCheck')?.checked || false;
+
+            if (isRemember) {
+                localStorage.setItem('vortex_remember_email', email);
+            } else {
+                localStorage.removeItem('vortex_remember_email');
+            }
+
+            const btn = document.getElementById('signInBtn');
+            btn.disabled = true;
+            btn.textContent = 'SIGNING IN...';
+
+            try {
+                const response = await fetch('api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, rememberMe: isRemember })
+                });
+                let res;
+                try {
+                    res = await response.json();
+                } catch (parseErr) {
+                    res = { status: false, message: 'Server communication error (HTTP ' + response.status + ')' };
+                }
+                if (res.status) {
+                    const user = res.data || {};
+                    localStorage.setItem('vortex_user', JSON.stringify({
+                        name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Client User',
+                        email: user.email || email,
+                        memberSince: 'Oct 2026'
+                    }));
+                    window.VortexCart.showToast(res.message || 'Welcome back!');
+                    setTimeout(() => {
+                        window.location.href = 'profile.html';
+                    }, 400);
+                } else {
+                    btn.disabled = false;
+                    btn.textContent = 'AUTHENTICATE & ENTER →';
+                    window.VortexCart.showToast(res.message || 'Invalid credentials', 'error');
+                    if (res.data && res.data.unverified) {
+                        targetEmail = email;
+                        document.getElementById('signInForm').classList.add('hidden');
+                        document.getElementById('authTabsNav').style.display = 'none';
+                        document.getElementById('authHeaderTitle').textContent = 'Email Activation';
+                        document.getElementById('authHeaderSub').textContent = 'Verify your email to activate secure terminal credentials.';
+                        document.getElementById('verificationEmailTarget').textContent = targetEmail;
+                        document.getElementById('otpVerificationSection').classList.remove('hidden');
+                        startResendCountdown();
+                    }
+                }
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'AUTHENTICATE & ENTER →';
+                window.VortexCart.showToast(err.message || 'Authentication network error', 'error');
+            }
+        }
+
+        async function handleRegisterSubmit(e) {
+            e.preventDefault();
+            targetEmail = document.getElementById('regEmail').value.trim();
+            const firstName = document.getElementById('regFirstName').value.trim();
+            const lastName = document.getElementById('regLastName').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const password = document.getElementById('regPassword').value;
+
+            const regBtn = document.getElementById('regBtn');
+            regBtn.disabled = true;
+            regBtn.textContent = 'Sending code';
+
+            try {
+                const response = await fetch('api/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        firstName,
+                        lastName,
+                        email: targetEmail,
+                        contact: phone,
+                        password
+                    })
+                });
+                let res;
+                try {
+                    res = await response.json();
+                } catch (parseErr) {
+                    res = { status: false, message: 'Server communication error (HTTP ' + response.status + ')' };
+                }
+                if (res.status) {
+                    document.getElementById('registerForm').classList.add('hidden');
+                    document.getElementById('authTabsNav').style.display = 'none';
+                    document.getElementById('authHeaderTitle').textContent = 'Email Activation';
+                    document.getElementById('authHeaderSub').textContent = 'Verify your email to activate secure terminal credentials.';
+                    document.getElementById('verificationEmailTarget').textContent = targetEmail;
+                    document.getElementById('otpVerificationSection').classList.remove('hidden');
+
+                    const digits = document.querySelectorAll('.otp-digit-input');
+                    digits.forEach(input => {
+                        input.value = '';
+                    });
+                    if (digits[0]) digits[0].focus();
+
+                    startResendCountdown();
+                    window.VortexCart.showToast(res.message || 'Activation code sent', 'info');
+                } else {
+                    regBtn.disabled = false;
+                    regBtn.textContent = 'SEND VERIFICATION CODE →';
+                    window.VortexCart.showToast(res.message || 'Registration failed', 'error');
+                }
+            } catch (err) {
+                regBtn.disabled = false;
+                regBtn.textContent = 'SEND VERIFICATION CODE →';
+                window.VortexCart.showToast(err.message || 'Sign-up network error', 'error');
+            }
+        }
+
+        function handleOtpInput(input, index) {
+            const digits = document.querySelectorAll('.otp-digit-input');
+            if (input.value && index < digits.length - 1) {
+                digits[index + 1].focus();
+            }
+        }
+
+        async function verifyActivationCode() {
+            const digits = document.querySelectorAll('.otp-digit-input');
+            const code = Array.from(digits).map(d => d.value).join('');
+
+            if (code.length < 6) {
+                window.VortexCart.showToast('Please enter the complete 6-digit code', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('verifyOtpBtn');
+            btn.disabled = true;
+            btn.textContent = 'ACTIVATING ACCOUNT...';
+
+            try {
+                const response = await fetch('api/auth/verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: targetEmail, code })
+                });
+                let res;
+                try {
+                    res = await response.json();
+                } catch (parseErr) {
+                    res = { status: false, message: 'Server communication error (HTTP ' + response.status + ')' };
+                }
+                if (res.status) {
+                    const user = res.data || {};
+                    localStorage.setItem('vortex_user', JSON.stringify({
+                        name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Client User',
+                        email: user.email || targetEmail,
+                        role: 'CUSTOMER',
+                        memberSince: 'Oct 2026'
+                    }));
+
+                    window.VortexCart.showToast(res.message || 'Account activated successfully!', 'success');
+
+                    setTimeout(() => {
+                        window.location.href = 'profile.html';
+                    }, 800);
+                } else {
+                    btn.disabled = false;
+                    btn.textContent = 'VERIFY & ACTIVATE PROFILE →';
+                    window.VortexCart.showToast(res.message || 'Verification failed', 'error');
+                }
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'VERIFY & ACTIVATE PROFILE →';
+                window.VortexCart.showToast(err.message || 'Verification network error', 'error');
+            }
+        }
+
+        function startResendCountdown() {
+            let seconds = 45;
+            const el = document.getElementById('resendCountdown');
+            if (resendTimer) clearInterval(resendTimer);
+            resendTimer = setInterval(() => {
+                seconds--;
+                if (seconds <= 0) {
+                    clearInterval(resendTimer);
+                    el.textContent = 'Ready to Resend';
+                    el.classList.add('cursor-pointer', 'underline');
+                    el.onclick = () => {
+                        window.VortexCart.showToast('New OTP sent', 'info');
+                        startResendCountdown();
+                    };
+                } else {
+                    el.textContent = `0:${seconds < 10 ? '0' : ''}${seconds}`;
+                }
+            }, 1000);
+        }
+
+        async function handleSendForgotCode() {
+            const email = document.getElementById('forgotEmail').value.trim();
+            if (!email || !email.includes('@')) {
+                window.VortexCart.showToast('Please enter a valid email address', 'error');
+                return;
+            }
+            const btn = document.getElementById('sendForgotCodeBtn');
+            btn.disabled = true;
+            btn.textContent = 'DISPATCHING RECOVERY CODE...';
+            try {
+                const res = await fetch('api/auth/forgot-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                if (data && data.status) {
+                    window.VortexCart.showToast('Recovery key sent to ' + email, 'success');
+                    document.getElementById('forgotEmailTarget').textContent = email;
+                    document.getElementById('forgotStep1').classList.add('hidden');
+                    document.getElementById('forgotStep2').classList.remove('hidden');
+                } else {
+                    window.VortexCart.showToast((data && data.message) || 'Account not found', 'error');
+                }
+            } catch (err) {
+                window.VortexCart.showToast('Failed to contact server', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'SEND RECOVERY CODE →';
+            }
+        }
+
+        async function handleResetPasswordSubmit() {
+            const email = document.getElementById('forgotEmail').value.trim();
+            const code = document.getElementById('resetOtpCode').value.trim();
+            const newPassword = document.getElementById('resetNewPassword').value.trim();
+            const confirmPassword = document.getElementById('resetConfirmPassword').value.trim();
+
+            if (!code || code.length !== 6) {
+                window.VortexCart.showToast('Please enter the 6-digit recovery code', 'error');
+                return;
+            }
+            if (!newPassword || newPassword.length < 6) {
+                window.VortexCart.showToast('Password must be at least 6 characters', 'error');
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                window.VortexCart.showToast('Passwords do not match', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('resetPasswordBtn');
+            btn.disabled = true;
+            btn.textContent = 'UPDATING CREDENTIALS...';
+            try {
+                const res = await fetch('api/auth/reset-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, code, newPassword })
+                });
+                const data = await res.json();
+                if (data && data.status) {
+                    window.VortexCart.showToast('Password updated! You may now sign in.', 'success');
+                    document.getElementById('loginEmail').value = email;
+                    document.getElementById('loginPassword').value = '';
+                    switchAuthTab('signin');
+                    document.getElementById('forgotStep1').classList.remove('hidden');
+                    document.getElementById('forgotStep2').classList.add('hidden');
+                } else {
+                    window.VortexCart.showToast((data && data.message) || 'Verification failed', 'error');
+                }
+            } catch (err) {
+                window.VortexCart.showToast('Communication error', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'CONFIRM NEW PASSWORD →';
+            }
+        }
+    </script>
+</body>
+</html>

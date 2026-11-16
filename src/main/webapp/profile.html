@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Profile & Dashboard — VORTEX</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        vortexDark: '#0a0a0c',
+                        vortexLight: '#f6f6f7',
+                        vortexMuted: '#888892',
+                        vortexSubtle: '#575760',
+                        vortexBorder: '#eaeaea'
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="store.css">
+</head>
+
+<body class="bg-[#fcfcfd] text-vortexDark font-sans antialiased overflow-x-hidden">
+
+    <header class="site-header" id="header">
+        <div class="w-full max-w-7xl mx-auto flex items-center justify-between">
+            <a href="index.html" class="brand-logo">
+                <img src="vortex logo2.png" alt="VORTEX" class="h-6 md:h-7 w-auto object-contain">
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="shop.html?category=sportswear" class="nav-item">Sportswear</a></li>
+                <li><a href="shop.html?category=tees" class="nav-item">Heavyweight Tees</a></li>
+                <li><a href="shop.html?category=outerwear" class="nav-item">Designer Capsule</a></li>
+                <li><a href="shop.html" class="nav-item">Catalog</a></li>
+                <li><a href="profile.html" class="nav-item active" id="nav-auth-btn">ACCOUNT</a></li>
+            </ul>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <a href="order-history.html" class="action-btn" title="Orders">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                </a>
+
+                <a href="cart.html" class="action-btn" title="Shopping Bag">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span class="action-badge" id="cartBadge">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <nav class="vtx-breadcrumbs">
+            <a href="index.html">Home</a>
+            <span class="sep">/</span>
+            <span class="current">Client Dashboard</span>
+        </nav>
+
+        <div
+            class="bg-black text-white p-8 md:p-10 rounded-2xl mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-sm">
+            <div class="flex items-center gap-6">
+                <div class="w-20 h-20 rounded-full bg-white text-black text-2xl font-black flex items-center justify-center tracking-tighter"
+                    id="profileAvatar">
+                    VX
+                </div>
+                <div>
+                    <div class="flex items-center gap-3">
+                        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight" id="profileName">Loading
+                            Profile...</h1>
+                    </div>
+                    <p class="text-xs text-gray-400 font-mono mt-1" id="profileEmail">Syncing terminal credentials...
+                    </p>
+                </div>
+            </div>
+
+            <div
+                class="flex items-center gap-8 border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0 md:pl-8">
+                <button class="vtx-btn outline sm !text-white !border-white/30 hover:!bg-white hover:!text-black"
+                    onclick="handleSignOut()">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <div class="space-y-1">
+                <button
+                    class="w-full text-left p-3 rounded font-bold text-xs uppercase tracking-wider bg-black text-white"
+                    id="navBtnInfo" onclick="switchProfileTab('info')">
+                    1. Account Credentials
+                </button>
+                <button
+                    class="w-full text-left p-3 rounded font-bold text-xs uppercase tracking-wider text-gray-600 hover:bg-gray-100 transition"
+                    id="navBtnAddresses" onclick="switchProfileTab('addresses')">
+                    2. Saved Delivery Addresses
+                </button>
+                <button
+                    class="w-full text-left p-3 rounded font-bold text-xs uppercase tracking-wider text-gray-600 hover:bg-gray-100 transition"
+                    id="navBtnOrders" onclick="switchProfileTab('orders')">
+                    3. Recent Manifest & Tracking
+                </button>
+                <button
+                    class="w-full text-left p-3 rounded font-bold text-xs uppercase tracking-wider text-gray-600 hover:bg-gray-100 transition"
+                    id="navBtnPayments" onclick="switchProfileTab('payments')">
+                    4. Payment & Financing Channels
+                </button>
+                <button
+                    class="w-full text-left p-3 rounded font-bold text-xs uppercase tracking-wider text-gray-600 hover:bg-gray-100 transition flex items-center justify-between"
+                    id="navBtnWishlist" onclick="switchProfileTab('wishlist')">
+                    <span>5. Saved Artifacts & Wishlist</span>
+                    <span class="text-[10px] font-mono font-bold px-2 py-0.5 bg-gray-100 text-gray-700 rounded-full"
+                        id="profileWishlistBadge">0</span>
+                </button>
+            </div>
+
+            <div class="lg:col-span-3">
+                <div id="tabInfo" class="bg-white p-6 md:p-8 rounded-xl border border-gray-200">
+                    <h3 class="text-base font-bold uppercase tracking-wider mb-6 pb-3 border-b border-gray-200">
+                        Identity Credentials & Profile Information
+                    </h3>
+
+                    <form id="profileForm" onsubmit="handleProfileUpdate(event)">
+                        <div class="vtx-form-row">
+                            <div class="vtx-form-group">
+                                <label class="vtx-label">First Name</label>
+                                <input type="text" id="profFirstName" class="vtx-input" required>
+                            </div>
+                            <div class="vtx-form-group">
+                                <label class="vtx-label">Last Name</label>
+                                <input type="text" id="profLastName" class="vtx-input" required>
+                            </div>
+                        </div>
+
+                        <div class="vtx-form-row">
+                            <div class="vtx-form-group">
+                                <label class="vtx-label">Email Address (Terminal ID)</label>
+                                <input type="email" id="profEmailInput"
+                                    class="vtx-input bg-gray-50 text-gray-500 cursor-not-allowed" readonly>
+                            </div>
+                            <div class="vtx-form-group">
+                                <label class="vtx-label">Primary Mobile Contact</label>
+                                <input type="tel" id="profPhone" class="vtx-input" placeholder="e.g. 0771234567">
+                            </div>
+                        </div>
+
+                        <h4 class="text-xs font-bold uppercase tracking-wider mt-8 mb-4 text-gray-400">Security Key
+                            Update</h4>
+                        <div class="vtx-form-row">
+                            <div class="vtx-form-group">
+                                <label class="vtx-label">Current Password</label>
+                                <input type="password" id="profCurrentPassword" class="vtx-input"
+                                    placeholder="Leave empty if not changing">
+                            </div>
+                            <div class="vtx-form-group">
+                                <label class="vtx-label">New Password</label>
+                                <input type="password" id="profNewPassword" class="vtx-input"
+                                    placeholder="Minimum 6 characters">
+                            </div>
+                        </div>
+
+                        <div class="mt-6 flex justify-end">
+                            <button type="submit" id="profSaveBtn" class="vtx-btn">
+                                Save Profile Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="tabAddresses" class="hidden bg-white p-6 md:p-8 rounded-xl border border-gray-200">
+                    <div class="flex items-center justify-between mb-6 pb-3 border-b border-gray-200">
+                        <h3 class="text-base font-bold uppercase tracking-wider">
+                            Saved Dispatch Destinations
+                        </h3>
+                        <button class="vtx-btn outline sm" onclick="openNewAddressModal()">
+                            + Add New Address
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="addressCardsGrid"></div>
+                </div>
+
+                <div id="tabOrders" class="hidden bg-white p-6 md:p-8 rounded-xl border border-gray-200">
+                    <div class="flex items-center justify-between mb-6 pb-3 border-b border-gray-200">
+                        <h3 class="text-base font-bold uppercase tracking-wider">
+                            Latest Active Orders
+                        </h3>
+                        <a href="order-history.html" class="vtx-btn outline sm">
+                            View Full Order History →
+                        </a>
+                    </div>
+
+                    <div id="ordersContainer"></div>
+                </div>
+
+                <div id="tabPayments" class="hidden bg-white p-6 md:p-8 rounded-xl border border-gray-200">
+                    <h3 class="text-base font-bold uppercase tracking-wider mb-6 pb-3 border-b border-gray-200">
+                        Authorized Payment Channels & BNPL Accounts
+                    </h3>
+
+                    <div class="space-y-4">
+                        <div class="p-4 border border-gray-200 rounded-xl flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div
+                                    class="w-14 h-10 rounded-lg bg-white border border-gray-200 flex items-center justify-center p-1.5 shadow-sm">
+                                    <svg class="h-4 w-auto" viewBox="0 0 48 16" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M19.12 0.74L12.53 15.26H8.22L5.02 3.65C4.83 2.91 4.67 2.65 4.09 2.33C3.12 1.8 1.48 1.34 0.16 1.05L0.26 0.74H6.88C7.75 0.74 8.52 1.32 8.71 2.32L10.37 11.16L14.54 0.74H19.12ZM35.88 10.38C35.9 6.42 30.41 6.2 30.45 4.43C30.46 3.9 30.97 3.32 32.12 3.17C32.69 3.09 34.25 3.04 35.91 3.81L36.58 0.69C35.67 0.36 34.5 0.04 33.02 0.04C28.99 0.04 26.15 2.18 26.12 5.25C26.09 7.52 28.14 8.79 29.69 9.54C31.28 10.32 31.81 10.82 31.81 11.51C31.79 12.58 30.52 13.06 29.35 13.08C27.29 13.11 26.08 12.53 25.13 12.09L24.44 15.34C25.39 15.78 27.15 16.16 28.98 16.18C33.27 16.18 36.08 14.06 36.08 10.78M46.7 15.26H50.5L47.19 0.74H43.68C42.86 0.74 42.17 1.22 41.87 1.94L35.76 15.26H40.08L40.94 12.88H46.22L46.7 15.26ZM42.13 9.61L44.25 3.81L45.47 9.61H42.13ZM25.07 0.74L21.72 15.26H17.65L21 0.74H25.07Z"
+                                            fill="#1434CB" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-gray-900">Standard Credit / Debit Card</h4>
+                                    <p class="text-[11px] text-gray-500">Visa or Mastercard payments</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 border border-gray-200 rounded-xl flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div>
+                                    <h4 class="text-xs font-bold text-gray-900">Koko</h4>
+                                    <p class="text-[11px] text-gray-500">3 Interest-Free Installments at Checkout</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 border border-gray-200 rounded-xl flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div>
+                                    <h4 class="text-xs font-bold text-gray-900">Mintpay</h4>
+                                    <p class="text-[11px] text-gray-500">Split into 3 Monthly Payments with Debit/Credit
+                                        Card</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tabWishlist" class="hidden bg-white p-6 md:p-8 rounded-xl border border-gray-200">
+                    <div class="flex items-center justify-between pb-3 border-b border-gray-200 mb-6">
+                        <div>
+                            <h3 class="text-base font-bold uppercase tracking-wider">
+                                Saved productss & Wishlist
+                            </h3>
+                            <p class="text-xs text-gray-500 mt-1">Artifacts saved for priority procurement.</p>
+                        </div>
+                        <a href="shop.html" class="vtx-btn outline sm">Browse Catalog →</a>
+                    </div>
+
+                    <div id="profileWishlistGrid" class="divide-y divide-gray-100">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="newAddressModal"
+        class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 md:p-8 shadow-2xl border border-gray-200">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100">
+                <h3 class="text-sm font-bold uppercase tracking-wider">Add Dispatch Address</h3>
+                <button type="button" class="text-gray-400 hover:text-black font-mono text-sm"
+                    onclick="closeNewAddressModal()">✕</button>
+            </div>
+            <form onsubmit="handleSaveAddress(event)">
+                <div class="vtx-form-group mb-4">
+                    <label class="vtx-label">Complete Delivery Address</label>
+                    <textarea id="newAddressInput" class="vtx-input" rows="3"
+                        placeholder="e.g. 45 Galle Road, Suite 4B, Colombo 03" required></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" class="vtx-btn outline sm" onclick="closeNewAddressModal()">Cancel</button>
+                    <button type="submit" id="saveAddressBtn" class="vtx-btn sm">Save Address</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="site-footer mt-24">
+        <div class="footer-inner">
+            <div class="footer-copy">
+                &copy; 2026 VORTEX APPAREL. ALL RIGHTS RESERVED.
+            </div>
+            <ul class="footer-links">
+                <li><a href="shop.html" class="footer-link">Catalog</a></li>
+                <li><a href="order-history.html" class="footer-link">Order Tracking</a></li>
+                <li><a href="admin/admin-login.html" class="footer-link">Admin Console</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script src="cart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProfileData();
+            updateProfileWishlistCount();
+        });
+
+        async function loadProfileData() {
+            try {
+                const res = await fetch('api/user/profile');
+                if (res.status === 401) {
+                    window.location.replace('auth.html');
+                    return;
+                }
+                const data = await res.json();
+                if (!data.status || !data.user) {
+                    window.location.replace('auth.html');
+                    return;
+                }
+
+                const u = data.user;
+                const s = data.stats || { ordersCount: 0, totalSpent: '0.00' };
+                const addresses = data.addresses || [];
+                const orders = data.orders || [];
+
+                const fullName = `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'Client User';
+                const firstInitial = u.firstName ? u.firstName.charAt(0) : 'V';
+                const lastInitial = u.lastName ? u.lastName.charAt(0) : 'X';
+                const initials = (firstInitial + lastInitial).toUpperCase();
+
+                const avatarEl = document.getElementById('profileAvatar');
+                if (avatarEl) avatarEl.textContent = initials;
+
+                const nameEl = document.getElementById('profileName');
+                if (nameEl) nameEl.textContent = fullName;
+
+                const emailEl = document.getElementById('profileEmail');
+                if (emailEl) emailEl.textContent = `${u.email} • ${u.memberSince}`;
+
+                const ordersCountEl = document.getElementById('statOrdersCount');
+                if (ordersCountEl) ordersCountEl.textContent = `${s.ordersCount} ${s.ordersCount === 1 ? 'Order' : 'Orders'}`;
+
+                const totalSpentEl = document.getElementById('statTotalSpent');
+                if (totalSpentEl) totalSpentEl.textContent = 'Rs. ' + Number(s.totalSpent || 0).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+                const firstInput = document.getElementById('profFirstName');
+                if (firstInput) firstInput.value = u.firstName || '';
+
+                const lastInput = document.getElementById('profLastName');
+                if (lastInput) lastInput.value = u.lastName || '';
+
+                const emailInput = document.getElementById('profEmailInput');
+                if (emailInput) emailInput.value = u.email || '';
+
+                const phoneInput = document.getElementById('profPhone');
+                if (phoneInput) phoneInput.value = u.contact || '';
+
+                renderAddresses(addresses, u);
+                renderOrders(orders);
+
+                localStorage.setItem('vortex_user', JSON.stringify({
+                    name: fullName,
+                    email: u.email,
+                    memberSince: u.memberSince
+                }));
+            } catch (err) {
+                window.location.replace('auth.html');
+            }
+        }
+
+        function renderAddresses(addresses, user) {
+            const grid = document.getElementById('addressCardsGrid');
+            if (!grid) return;
+
+            if (!addresses || addresses.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full p-8 text-center border border-dashed border-gray-300 rounded-xl bg-gray-50/50">
+                        <p class="text-xs text-gray-500 font-semibold mb-2">No delivery addresses added yet.</p>
+                        <p class="text-[11px] text-gray-400 mb-4">Add your shipping addresses for expedited checkout orders.</p>
+                        <button type="button" class="vtx-btn outline sm" onclick="openNewAddressModal()">+ Add Primary Address</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const fullName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Client User';
+            const contact = user.contact ? user.contact : 'No mobile registered';
+
+            grid.innerHTML = addresses.map(a => {
+                const isDefault = Boolean(a.isDefault);
+                const borderClass = isDefault ? 'border-black bg-gray-50/70 shadow-sm' : 'border-gray-200 hover:border-gray-400';
+                const defaultBadge = isDefault ? '<span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-black text-white absolute top-4 right-4">PRIMARY DEFAULT</span>' : '';
+                const setDefaultBtn = !isDefault ? `
+                    <button type="button" class="underline hover:text-black" onclick="handleSetDefaultAddress(${a.id})">Set as Default</button>
+                    <span class="text-gray-300">•</span>
+                ` : '';
+
+                return `
+                    <div class="p-5 border ${borderClass} rounded-lg transition relative">
+                        ${defaultBadge}
+                        <h4 class="font-bold text-sm mb-1">${isDefault ? 'Primary Dispatch Destination' : 'Secondary Destination'}</h4>
+                        <p class="text-xs text-gray-700">${escapeHtml(fullName)}</p>
+                        <p class="text-xs text-gray-600 mt-1">${escapeHtml(a.address)}</p>
+                        <p class="text-xs text-gray-500 font-mono mt-2">${escapeHtml(contact)}</p>
+                        <div class="mt-4 pt-3 border-t border-gray-200 flex items-center gap-3 text-xs font-bold">
+                            ${setDefaultBtn}
+                            <button type="button" class="underline hover:text-red-600 text-gray-500" onclick="handleDeleteAddress(${a.id})">Remove</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderOrders(orders) {
+            const container = document.getElementById('ordersContainer');
+            if (!container) return;
+
+            if (!orders || orders.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center border border-dashed border-gray-300 rounded-xl bg-gray-50/50">
+                        <p class="text-xs text-gray-500 font-semibold mb-2">No orders recorded yet.</p>
+                        <p class="text-[11px] text-gray-400 mb-4">Your order checkpoints and trackings will display here in real time.</p>
+                        <a href="shop.html" class="vtx-btn sm inline-block">Explore Catalog →</a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = orders.map(o => {
+                const statusUpper = (o.status || 'PROCESSING').toUpperCase();
+                let badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+                if (statusUpper.includes('DELIVER')) badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                else if (statusUpper.includes('SHIP')) badgeClass = 'bg-blue-50 text-blue-700 border-blue-200';
+                else if (statusUpper.includes('CANCEL')) badgeClass = 'bg-red-50 text-red-700 border-red-200';
+
+                return `
+                    <div class="p-5 border border-gray-200 rounded-lg bg-gray-50 mb-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs font-bold">${escapeHtml(o.orderNo || ('VTX-' + o.id))}</span>
+                            <span class="text-[10px] font-mono font-bold px-2.5 py-1 rounded border ${badgeClass}">${escapeHtml(statusUpper)}</span>
+                        </div>
+                        <p class="text-xs text-gray-500 mb-4">Placed on ${escapeHtml(o.date || 'Recent')} • Insured Courier • Total: Rs. ${Number(o.totalAmount || 0).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                        <div class="flex items-center justify-between pt-3 border-t border-gray-200 text-xs">
+                            <span class="text-gray-500 font-mono">Secured Courier Dispatch</span>
+                            <a href="order-history.html" class="text-black underline font-bold">Track Checkpoint Logs →</a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function switchProfileTab(tabId) {
+            ['info', 'addresses', 'orders', 'payments', 'wishlist'].forEach(t => {
+                const btn = document.getElementById(`navBtn${capitalize(t)}`);
+                const content = document.getElementById(`tab${capitalize(t)}`);
+                if (btn && content) {
+                    if (t === tabId) {
+                        btn.className = 'w-full text-left p-3 rounded font-bold text-xs uppercase tracking-wider bg-black text-white flex items-center justify-between';
+                        content.classList.remove('hidden');
+                        if (t === 'wishlist') renderProfileWishlist();
+                    } else {
+                        btn.className = 'w-full text-left p-3 rounded font-bold text-xs uppercase tracking-wider text-gray-600 hover:bg-gray-100 transition flex items-center justify-between';
+                        content.classList.add('hidden');
+                    }
+                }
+            });
+        }
+
+        function capitalize(s) {
+            return s.charAt(0).toUpperCase() + s.slice(1);
+        }
+
+        async function handleProfileUpdate(e) {
+            e.preventDefault();
+            const firstName = document.getElementById('profFirstName').value.trim();
+            const lastName = document.getElementById('profLastName').value.trim();
+            const contact = document.getElementById('profPhone').value.trim();
+            const currentPassword = document.getElementById('profCurrentPassword').value;
+            const newPassword = document.getElementById('profNewPassword').value;
+
+            const btn = document.getElementById('profSaveBtn');
+            btn.disabled = true;
+            btn.textContent = 'SAVING CHANGES...';
+
+            try {
+                const res = await fetch('api/user/profile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'updateProfile',
+                        firstName,
+                        lastName,
+                        contact,
+                        currentPassword,
+                        newPassword
+                    })
+                });
+                const data = await res.json();
+                btn.disabled = false;
+                btn.textContent = 'Save Profile Changes';
+
+                if (data.status) {
+                    window.VortexCart.showToast(data.message || 'Profile credentials updated', 'success');
+                    document.getElementById('profCurrentPassword').value = '';
+                    document.getElementById('profNewPassword').value = '';
+                    loadProfileData();
+                } else {
+                    window.VortexCart.showToast(data.message || 'Failed to update profile', 'error');
+                }
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'Save Profile Changes';
+                window.VortexCart.showToast('Network error while saving profile', 'error');
+            }
+        }
+
+        function openNewAddressModal() {
+            const modal = document.getElementById('newAddressModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                const input = document.getElementById('newAddressInput');
+                if (input) {
+                    input.value = '';
+                    input.focus();
+                }
+            }
+        }
+
+        function closeNewAddressModal() {
+            const modal = document.getElementById('newAddressModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function handleSaveAddress(e) {
+            e.preventDefault();
+            const address = document.getElementById('newAddressInput').value.trim();
+            if (!address) return;
+
+            const btn = document.getElementById('saveAddressBtn');
+            btn.disabled = true;
+            btn.textContent = 'SAVING...';
+
+            try {
+                const res = await fetch('api/user/profile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'addAddress', address })
+                });
+                const data = await res.json();
+                btn.disabled = false;
+                btn.textContent = 'Save Address';
+
+                if (data.status) {
+                    closeNewAddressModal();
+                    window.VortexCart.showToast(data.message || 'Address saved', 'success');
+                    loadProfileData();
+                } else {
+                    window.VortexCart.showToast(data.message || 'Failed to save address', 'error');
+                }
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'Save Address';
+                window.VortexCart.showToast('Network error while saving address', 'error');
+            }
+        }
+
+        async function handleSetDefaultAddress(addressId) {
+            try {
+                const res = await fetch('api/user/profile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'setDefaultAddress', addressId })
+                });
+                const data = await res.json();
+                if (data.status) {
+                    window.VortexCart.showToast('Default address updated', 'success');
+                    loadProfileData();
+                } else {
+                    window.VortexCart.showToast(data.message || 'Failed to set default address', 'error');
+                }
+            } catch (err) {
+                window.VortexCart.showToast('Network error', 'error');
+            }
+        }
+
+        async function handleDeleteAddress(addressId) {
+            if (!confirm('Are you sure you want to remove this dispatch address?')) return;
+            try {
+                const res = await fetch('api/user/profile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'deleteAddress', addressId })
+                });
+                const data = await res.json();
+                if (data.status) {
+                    window.VortexCart.showToast('Address removed', 'info');
+                    loadProfileData();
+                } else {
+                    window.VortexCart.showToast(data.message || 'Failed to remove address', 'error');
+                }
+            } catch (err) {
+                window.VortexCart.showToast('Network error', 'error');
+            }
+        }
+
+        async function handleSignOut() {
+            try {
+                await fetch('api/auth/logout');
+            } catch (err) {
+            }
+            localStorage.removeItem('vortex_user');
+            window.VortexCart.showToast('Signed out of VORTEX Terminal', 'info');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 500);
+        }
+
+        function updateProfileWishlistCount() {
+            const count = window.VortexWishlist ? window.VortexWishlist.count() : 0;
+            const badge = document.getElementById('profileWishlistBadge');
+            if (badge) badge.textContent = count;
+        }
+
+        function renderProfileWishlist() {
+            updateProfileWishlistCount();
+            const container = document.getElementById('profileWishlistGrid');
+            if (!container) return;
+
+            const ids = window.VortexWishlist ? window.VortexWishlist.getIds() : [];
+            if (ids.length === 0) {
+                container.innerHTML = `
+                    <div class="py-12 text-center">
+                        <p class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-1">No Saved Items in Wishlist</p>
+                        <p class="text-xs text-gray-500 mb-4">Click the heart icon on pieces in our catalog to save them to your account.</p>
+                        <a href="shop.html" class="vtx-btn sm">Explore Catalog</a>
+                    </div>
+                `;
+                return;
+            }
+
+            let catalog = (window.VortexCart && window.VortexCart.catalog) ? window.VortexCart.catalog : [];
+            let savedItems = ids.map(id => {
+                let found = catalog.find(p => p.rawId === id || p.id === id || p.id === ('vtx-' + String(id).padStart(3, '0')));
+                if (!found) {
+                    found = { id: id, rawId: id, title: 'VORTEX Technical Piece #' + id, price: 14000, image: 'assets/tee.jpg', category: 'tees' };
+                }
+                return found;
+            });
+
+            container.innerHTML = savedItems.map(item => `
+                <div class="flex items-center justify-between py-4 gap-4">
+                    <div class="flex items-center gap-4">
+                        <img src="${item.image || 'assets/tee.jpg'}" alt="${item.title}" class="w-14 h-16 object-cover rounded-lg border border-gray-200">
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-900">${item.title}</h4>
+                            <p class="text-xs text-gray-500 capitalize mt-0.5">${item.category || 'Apparel'} • In Stock</p>
+                            <span class="text-xs font-mono font-bold text-gray-900 block mt-1">Rs. ${Number(item.price).toLocaleString('en-LK', { minimumFractionDigits: 2 })}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" class="vtx-btn sm" onclick="quickAddProfileWishlist('${item.rawId || item.id}')">Add to Cart</button>
+                        <button type="button" class="action-btn text-xs text-gray-400 hover:text-red-500" onclick="removeProfileWishlistItem(${item.rawId || item.id})">✕ Remove</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function quickAddProfileWishlist(id) {
+            if (!window.VortexCart) return;
+            const p = window.VortexCart.getProductById(id) || { id: id, title: 'products', price: 14000, image: 'assets/tee.jpg' };
+            window.VortexCart.addToCart({
+                id: p.id,
+                title: p.title || p.name,
+                price: p.price,
+                image: p.image || 'assets/tee.jpg',
+                size: (p.sizes && p.sizes.length) ? p.sizes[0] : 'M',
+                color: (p.colors && p.colors.length) ? p.colors[0].name : 'Onyx Black',
+                quantity: 1,
+                maxStock: p.stock || 25
+            });
+        }
+
+        function removeProfileWishlistItem(id) {
+            if (window.VortexWishlist) {
+                window.VortexWishlist.remove(id);
+                renderProfileWishlist();
+            }
+        }
+    </script>
+</body>
+
+</html>

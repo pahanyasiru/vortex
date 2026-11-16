@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product CRUD & Media Upload — VORTEX OS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body class="admin-body">
+
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-brand">
+            <span style="font-weight: 900; letter-spacing: -0.04em; font-size: 1.1rem; color: #fff;">VORTEX</span>
+            <span class="admin-brand-tag">ADMIN OS</span>
+        </div>
+
+        <nav class="admin-nav">
+            <a href="dashboard.html" class="admin-nav-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>Store Analytics</span>
+            </a>
+
+            <a href="product-manager.html" class="admin-nav-item active">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+                <span>Product Manager</span>
+            </a>
+
+            <a href="stock-manager.html" class="admin-nav-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                    </path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+                <span>Stock Control</span>
+            </a>
+
+            <div
+                style="margin: 16px 0 8px 12px; font-size: 0.65rem; font-weight: 800; color: #494d61; letter-spacing: 0.14em; text-transform: uppercase;">
+                Navigation
+            </div>
+
+            <a href="../index.html" class="admin-nav-item" target="_blank">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+                <span>View Storefront ↗</span>
+            </a>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <span style="font-weight: 700; color: #fff; display: block;">Terminal Root</span>
+                    <span style="font-size: 0.65rem; color: #10b981;">● Role: ADMIN</span>
+                </div>
+                <button class="admin-btn sm secondary" onclick="VortexAdmin.logout()">Exit</button>
+            </div>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <button class="admin-btn sm secondary"
+                    onclick="document.getElementById('adminSidebar').classList.toggle('open')">☰</button>
+                <span style="font-size: 0.85rem; font-weight: 700; color: #fff;">Catalog CRUD Management</span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button class="admin-btn sm" onclick="openCreateProductModal()">
+                    + Add New Product
+                </button>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <div
+                style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+                <div>
+                    <h1 style="font-size: 1.6rem; font-weight: 800; color: #ffffff; letter-spacing: -0.02em;">Product
+                        CRUD & Media Upload</h1>
+                    <p style="font-size: 0.82rem; color: var(--admin-muted); margin-top: 4px;">Maintain product
+                        metadata, multi-image assets (persisted to <code>product_image</code> table), and soft-deletion
+                        lifecycle.</p>
+                </div>
+
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <input type="text" id="adminSearchInput" class="admin-input" placeholder="Search by SKU or Title..."
+                        oninput="renderProductTable()">
+                    <select id="adminStatusFilter" class="admin-select" onchange="renderProductTable()">
+                        <option value="ALL">All Records</option>
+                        <option value="ACTIVE" selected>Active Catalog</option>
+                        <option value="SOFT_DELETED">Soft-Deleted Archive</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div style="overflow-x: auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Visual</th>
+                                <th>Product Title & SKU</th>
+                                <th>Category</th>
+                                <th>Gender</th>
+                                <th>Price (LKR)</th>
+                                <th>Available Stock</th>
+                                <th>Media Assets</th>
+                                <th>State</th>
+                                <th style="text-align: right;">CRUD Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="admin-modal-backdrop" id="productModal" onclick="closeProductModalOnBackdrop(event)">
+        <div class="admin-modal-box">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--admin-border);">
+                <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff;" id="modalTitle">Create products</h3>
+                <button class="admin-btn sm secondary" onclick="closeProductModal()">✕</button>
+            </div>
+
+            <form id="productCrudForm" onsubmit="handleProductFormSubmit(event)">
+                <input type="hidden" id="prodEditId" value="">
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                    <div>
+                        <label
+                            style="display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--admin-muted); margin-bottom: 6px;">products
+                            Title *</label>
+                        <input type="text" id="prodTitle" class="admin-input"
+                            style="width: 100%; box-sizing: border-box;" required
+                            placeholder="e.g. Heavyweight Pima Tee">
+                    </div>
+                    <div>
+                        <label
+                            style="display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--admin-muted); margin-bottom: 6px;">SKU
+                            Identifier *</label>
+                        <input type="text" id="prodSku" class="admin-input"
+                            style="width: 100%; box-sizing: border-box; font-family: monospace;" required
+                            placeholder="VTX-TEE-320-BLK">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                    <div>
+                        <label
+                            style="display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--admin-muted); margin-bottom: 6px;">Category
+                            *</label>
+                        <select id="prodCategory" class="admin-select" style="width: 100%; box-sizing: border-box;">
+                            <option value="tees">Heavyweight Tees</option>
+                            <option value="sportswear">Sportswear Core</option>
+                            <option value="outerwear">Capsule Outerwear</option>
+                            <option value="pants">Technical Bottoms</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label
+                            style="display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--admin-muted); margin-bottom: 6px;">Gender
+                            Silhouette *</label>
+                        <select id="prodGender" class="admin-select" style="width: 100%; box-sizing: border-box;">
+                            <option value="unisex">Unisex</option>
+                            <option value="men">Men's Matrix</option>
+                            <option value="women">Women's Matrix</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label
+                            style="display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--admin-muted); margin-bottom: 6px;">Base
+                            Price (LKR) *</label>
+                        <input type="number" id="prodPrice" class="admin-input"
+                            style="width: 100%; box-sizing: border-box;" step="0.01" required placeholder="14000.00">
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label
+                        style="display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--admin-muted); margin-bottom: 6px;">Description</label>
+                    <textarea id="prodDescription" class="admin-input"
+                        style="width: 100%; box-sizing: border-box; height: 70px; resize: vertical;"
+                        placeholder="products specifications and fabric details..."></textarea>
+                </div>
+
+                <div style="margin-bottom: 24px;">
+                    <label
+                        style="display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--admin-muted); margin-bottom: 6px;">
+                        Multi-Image Upload (Uploaded directly to <code>product_image</code> table)
+                    </label>
+                    <div class="admin-upload-dropzone" onclick="document.getElementById('multiImageInput').click()">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"
+                            style="margin: 0 auto 8px auto;">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <p style="font-size: 0.8rem; font-weight: 700; color: #fff;">Click to Upload or Drag & Drop
+                            products Media</p>
+                        <p style="font-size: 0.7rem; color: #828699; margin-top: 4px;">Supports WebP, JPEG, PNG •
+                            Generates permanent DB paths</p>
+                        <input type="file" id="multiImageInput" multiple accept="image/*" style="display: none;"
+                            onchange="handleImageSelection(this)">
+                    </div>
+
+                    <div class="admin-preview-grid" id="modalImagePreviewGrid">
+                    </div>
+                </div>
+
+                <div
+                    style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 16px; border-top: 1px solid var(--admin-border);">
+                    <button type="button" class="admin-btn secondary" onclick="closeProductModal()">Cancel</button>
+                    <button type="submit" class="admin-btn" id="saveProdBtn">Commit products</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+    <script>
+        let selectedNewFiles = [];
+        let existingPreviewUrls = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await VortexAdmin.fetchProducts();
+            renderProductTable();
+        });
+
+        function renderProductTable() {
+            const tableBody = document.getElementById('productTableBody');
+            const search = (document.getElementById('adminSearchInput')?.value || '').toLowerCase().trim();
+            const statusFilter = document.getElementById('adminStatusFilter')?.value || 'ACTIVE';
+
+            let products = VortexAdmin.getProducts();
+
+            products = products.filter(p => {
+                if (statusFilter === 'ACTIVE' && p.isDeleted) return false;
+                if (statusFilter === 'SOFT_DELETED' && !p.isDeleted) return false;
+                if (search) {
+                    const matchTitle = (p.title || p.name || '').toLowerCase().includes(search);
+                    const matchSku = (p.sku || '').toLowerCase().includes(search);
+                    if (!matchTitle && !matchSku) return false;
+                }
+                return true;
+            });
+
+            if (products.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--admin-muted); padding: 24px;">No products match the filter criteria.</td></tr>`;
+                return;
+            }
+
+            tableBody.innerHTML = products.map(p => {
+                const imageCount = (p.images ? p.images.length : (p.image ? 1 : 0));
+                let displayImg = p.image || (p.images && p.images[0]) || '../assets/tee.jpg';
+                if (!displayImg.startsWith('http') && !displayImg.startsWith('/') && !displayImg.startsWith('.')) {
+                    displayImg = '../' + displayImg;
+                }
+
+                return `
+                    <tr style="${p.isDeleted ? 'opacity: 0.55;' : ''}">
+                        <td>
+                            <img src="${displayImg}" alt="${p.title || p.name}" style="width: 44px; height: 52px; object-fit: cover; border-radius: 4px; border: 1px solid var(--admin-border);">
+                        </td>
+                        <td>
+                            <span style="font-weight: 700; color: #fff; display: block;">${p.title || p.name}</span>
+                            <span style="font-family: monospace; font-size: 0.72rem; color: #60a5fa;">${p.sku}</span>
+                        </td>
+                        <td style="text-transform: capitalize;">${p.category || 'Tees'}</td>
+                        <td style="text-transform: capitalize;">${p.gender || 'Unisex'}</td>
+                        <td style="font-family: monospace; font-weight: 800; color: #fff;">${VortexAdmin.formatMoney(p.price)}</td>
+                        <td style="font-family: monospace;">${p.stock !== undefined ? p.stock : 20} Units</td>
+                        <td>
+                            <span style="background: rgba(96, 165, 250, 0.1); color: #60a5fa; padding: 2px 8px; border-radius: 4px; font-size: 0.68rem; font-family: monospace;">
+                                ${imageCount}
+                            </span>
+                        </td>
+                        <td>
+                            <span style="
+                                display: inline-block;
+                                padding: 2px 8px;
+                                border-radius: 4px;
+                                font-size: 0.68rem;
+                                font-weight: 700;
+                                text-transform: uppercase;
+                                background: ${p.isDeleted ? 'rgba(244, 63, 94, 0.15)' : 'rgba(16, 185, 129, 0.15)'};
+                                color: ${p.isDeleted ? '#fda4af' : '#10b981'};
+                            ">
+                                ${p.isDeleted ? 'SOFT DELETED' : 'ACTIVE'}
+                            </span>
+                        </td>
+                        <td style="text-align: right;">
+                            <div style="display: inline-flex; gap: 6px;">
+                                <button class="admin-btn sm secondary" onclick="openEditProductModal('${p.id}')">Edit</button>
+                                ${p.isDeleted ? `
+                                    <button class="admin-btn sm" onclick="handleRestore('${p.id}')">Restore</button>
+                                ` : `
+                                    <button class="admin-btn sm danger" onclick="handleSoftDelete('${p.id}')">Soft Delete</button>
+                                `}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function handleSoftDelete(id) {
+            if (confirm('Soft delete this products? It will be removed from storefront catalog but preserved in database.')) {
+                await VortexAdmin.softDeleteProduct(id);
+                VortexAdmin.toast(`Product #${id} marked as SOFT_DELETED`, true);
+                await VortexAdmin.fetchProducts();
+                renderProductTable();
+            }
+        }
+
+        async function handleRestore(id) {
+            await VortexAdmin.restoreProduct(id);
+            VortexAdmin.toast(`Product #${id} restored to ACTIVE catalog`);
+            await VortexAdmin.fetchProducts();
+            renderProductTable();
+        }
+
+        function openCreateProductModal() {
+            document.getElementById('modalTitle').textContent = 'Create New products';
+            document.getElementById('prodEditId').value = '';
+            document.getElementById('productCrudForm').reset();
+            selectedNewFiles = [];
+            existingPreviewUrls = ['../assets/tee.jpg'];
+            renderModalPreviews();
+            document.getElementById('productModal').classList.add('open');
+        }
+
+        function openEditProductModal(id) {
+            const products = VortexAdmin.getProducts();
+            const p = products.find(prod => String(prod.id) === String(id));
+            if (!p) return;
+
+            document.getElementById('modalTitle').textContent = `Edit Product: ${p.sku}`;
+            document.getElementById('prodEditId').value = p.id;
+            document.getElementById('prodTitle').value = p.title || p.name || '';
+            document.getElementById('prodSku').value = p.sku || '';
+            document.getElementById('prodCategory').value = (p.category || 'tees').toLowerCase();
+            document.getElementById('prodGender').value = (p.gender || 'unisex').toLowerCase();
+            document.getElementById('prodPrice').value = p.price;
+            document.getElementById('prodDescription').value = p.description || '';
+
+            selectedNewFiles = [];
+            existingPreviewUrls = [];
+            if (p.images && p.images.length) {
+                existingPreviewUrls = p.images.map(img => img.startsWith('/') ? `..${img}` : (img.startsWith('assets') ? `../${img}` : img));
+            } else if (p.image) {
+                existingPreviewUrls = [p.image.startsWith('/') ? `..${p.image}` : (p.image.startsWith('assets') ? `../${p.image}` : p.image)];
+            }
+            renderModalPreviews();
+            document.getElementById('productModal').classList.add('open');
+        }
+
+        function closeProductModal() {
+            document.getElementById('productModal').classList.remove('open');
+        }
+
+        function closeProductModalOnBackdrop(e) {
+            if (e.target.id === 'productModal') closeProductModal();
+        }
+
+        function handleImageSelection(fileInput) {
+            const files = Array.from(fileInput.files);
+            files.forEach(file => {
+                selectedNewFiles.push(file);
+            });
+            renderModalPreviews();
+            VortexAdmin.toast(`Added ${files.length} image files for upload`);
+        }
+
+        function removeExistingPreview(idx) {
+            existingPreviewUrls.splice(idx, 1);
+            renderModalPreviews();
+        }
+
+        function removeSelectedFile(idx) {
+            selectedNewFiles.splice(idx, 1);
+            renderModalPreviews();
+        }
+
+        function renderModalPreviews() {
+            const grid = document.getElementById('modalImagePreviewGrid');
+            let html = '';
+
+            existingPreviewUrls.forEach((src, i) => {
+                html += `
+                    <div class="admin-preview-item">
+                        <img src="${src}" alt="Preview">
+                        <button type="button" class="admin-preview-remove" onclick="removeExistingPreview(${i})">✕</button>
+                        ${i === 0 && selectedNewFiles.length === 0 ? '<span style="position: absolute; bottom: 2px; left: 2px; background: #3b82f6; font-size: 8px; font-weight: 800; padding: 1px 4px; border-radius: 2px;">SAVED</span>' : ''}
+                    </div>
+                `;
+            });
+
+            selectedNewFiles.forEach((file, i) => {
+                const url = URL.createObjectURL(file);
+                html += `
+                    <div class="admin-preview-item">
+                        <img src="${url}" alt="${file.name}">
+                        <button type="button" class="admin-preview-remove" onclick="removeSelectedFile(${i})">✕</button>
+                        <span style="position: absolute; bottom: 2px; left: 2px; background: #10b981; font-size: 8px; font-weight: 800; padding: 1px 4px; border-radius: 2px;">NEW</span>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = html;
+        }
+
+        async function handleProductFormSubmit(e) {
+            e.preventDefault();
+            const saveBtn = document.getElementById('saveProdBtn');
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Saving to Database...';
+
+            const editId = document.getElementById('prodEditId').value;
+            const title = document.getElementById('prodTitle').value.trim();
+            const sku = document.getElementById('prodSku').value.trim();
+            const category = document.getElementById('prodCategory').value;
+            const gender = document.getElementById('prodGender').value;
+            const price = parseFloat(document.getElementById('prodPrice').value);
+            const description = document.getElementById('prodDescription').value.trim();
+
+            const formData = new FormData();
+            if (editId) formData.append('id', editId);
+            formData.append('title', title);
+            formData.append('sku', sku);
+            formData.append('category', category);
+            formData.append('gender', gender);
+            formData.append('price', price);
+            formData.append('description', description);
+
+            selectedNewFiles.forEach(file => {
+                formData.append('images', file);
+            });
+
+            const res = await VortexAdmin.saveProductFormData(formData);
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Commit products';
+
+            if (res && res.status) {
+                VortexAdmin.toast(res.message || 'Product saved successfully');
+                closeProductModal();
+                await VortexAdmin.fetchProducts();
+                renderProductTable();
+            } else {
+                VortexAdmin.toast(res?.message || 'Failed to save product', true);
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalog — VORTEX</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        vortexDark: '#0a0a0c',
+                        vortexLight: '#f6f6f7',
+                        vortexMuted: '#888892',
+                        vortexSubtle: '#575760',
+                        vortexBorder: '#eaeaea'
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="store.css">
+</head>
+
+<body class="bg-white text-vortexDark font-sans antialiased overflow-x-hidden">
+
+    <header class="site-header" id="header">
+        <div class="w-full max-w-7xl mx-auto flex items-center justify-between">
+            <a href="index.html" class="brand-logo">
+                <img src="vortex logo2.png" alt="VORTEX" class="h-6 md:h-7 w-auto object-contain">
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="shop.html?category=sportswear" class="nav-item">Sportswear</a></li>
+                <li><a href="shop.html?category=tees" class="nav-item">Heavyweight Tees</a></li>
+                <li><a href="shop.html?category=hoodies" class="nav-item">Designer Hoodies</a></li>
+                <li><a href="shop.html" class="nav-item active">Catalog</a></li>
+                <li><a href="auth.html" class="nav-item" id="nav-auth-btn">SIGN IN</a></li>
+            </ul>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <button class="action-btn" title="Search Catalog" onclick="openSearchModal()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
+
+                <button class="action-btn relative" title="Saved Wishlist" onclick="openWishlistModal()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                        </path>
+                    </svg>
+                    <span class="action-badge" id="wishlistBadge" style="display: none;">0</span>
+                </button>
+
+                <a href="auth.html" class="action-btn nav-user-btn" id="navUserBtn" title="Account / Sign In"
+                    onclick="handleNavUserClick(event)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </a>
+
+                <a href="cart.html" class="action-btn" title="Shopping Bag">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span class="action-badge" id="cartBadge">0</span>
+                </a>
+
+                <button class="menu-toggle" onclick="toggleMobileNav()">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <nav class="vtx-breadcrumbs">
+            <a href="index.html">Home</a>
+            <span class="sep">/</span>
+            <span class="current">Catalog</span>
+        </nav>
+
+        <div class="vtx-section-header">
+            <h1 class="vtx-page-title">Product Catalog</h1>
+            <p class="vtx-page-sub">Engineered productss cut from dense Peruvian Pima, Japanese warp-knit compression
+                matrices, and weather-proof French terry.</p>
+        </div>
+
+        <div class="shop-layout">
+            <aside class="shop-sidebar" id="filterSidebar">
+                <div class="flex items-center justify-between mb-4 md:hidden">
+                    <span class="font-bold uppercase tracking-wider text-sm">Refine Pieces</span>
+                    <button class="action-btn" onclick="toggleMobileFilter()">✕</button>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-heading">Search Keywords</label>
+                    <div class="relative">
+                        <input type="text" id="filterSearchInput" class="vtx-input pr-8"
+                            placeholder="e.g. Pima, 320 GSM, Hoodie..." oninput="handleFilterChange()">
+                        <button type="button" class="absolute right-2.5 top-2.5 text-gray-400 hover:text-black text-xs"
+                            onclick="clearSearchInput()">✕</button>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-heading">Category</label>
+                    <div class="filter-option-list">
+                        <label class="filter-label">
+                            <span><input type="radio" name="categoryFilter" value="all" checked
+                                    onchange="handleFilterChange()"> All Categories</span>
+                        </label>
+                        <label class="filter-label">
+                            <span><input type="radio" name="categoryFilter" value="tees"
+                                    onchange="handleFilterChange()"> Heavyweight Tees</span>
+                        </label>
+                        <label class="filter-label">
+                            <span><input type="radio" name="categoryFilter" value="sportswear"
+                                    onchange="handleFilterChange()"> Sportswear Core</span>
+                        </label>
+                        <label class="filter-label">
+                            <span><input type="radio" name="categoryFilter" value="hoodies"
+                                    onchange="handleFilterChange()"> Hoodies & Outerwear</span>
+                        </label>
+                        <label class="filter-label">
+                            <span><input type="radio" name="categoryFilter" value="pants"
+                                    onchange="handleFilterChange()"> Technical Bottoms</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-heading">Gender Selection</label>
+                    <div class="filter-option-list">
+                        <label class="filter-label">
+                            <span><input type="radio" name="genderFilter" value="all" checked
+                                    onchange="handleFilterChange()"> All</span>
+                        </label>
+                        <label class="filter-label">
+                            <span><input type="radio" name="genderFilter" value="unisex"
+                                    onchange="handleFilterChange()"> Unisex</span>
+                        </label>
+                        <label class="filter-label">
+                            <span><input type="radio" name="genderFilter" value="men" onchange="handleFilterChange()">
+                                Men's</span>
+                        </label>
+                        <label class="filter-label">
+                            <span><input type="radio" name="genderFilter" value="women" onchange="handleFilterChange()">
+                                Women's</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-heading">Standard Size</label>
+                    <div class="filter-size-grid">
+                        <button type="button" class="filter-size-pill active" data-size="all"
+                            onclick="selectFilterSize(this, 'all')">ALL</button>
+                        <button type="button" class="filter-size-pill" data-size="XS"
+                            onclick="selectFilterSize(this, 'XS')">XS</button>
+                        <button type="button" class="filter-size-pill" data-size="S"
+                            onclick="selectFilterSize(this, 'S')">S</button>
+                        <button type="button" class="filter-size-pill" data-size="M"
+                            onclick="selectFilterSize(this, 'M')">M</button>
+                        <button type="button" class="filter-size-pill" data-size="L"
+                            onclick="selectFilterSize(this, 'L')">L</button>
+                        <button type="button" class="filter-size-pill" data-size="XL"
+                            onclick="selectFilterSize(this, 'XL')">XL</button>
+                        <button type="button" class="filter-size-pill" data-size="XXL"
+                            onclick="selectFilterSize(this, 'XXL')">XXL</button>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-heading">Colors</label>
+                    <div class="filter-swatches-grid">
+                        <button type="button" class="filter-swatch-item active" style="--swatch-color: #ffffff;"
+                            data-color="all" title="All Colors" onclick="selectFilterColor(this, 'all')"></button>
+                        <button type="button" class="filter-swatch-item" style="--swatch-color: #0a0a0c;"
+                            data-color="black" title="Onyx / Stealth Black"
+                            onclick="selectFilterColor(this, 'black')"></button>
+                        <button type="button" class="filter-swatch-item" style="--swatch-color: #7a7a82;"
+                            data-color="gray" title="Concrete Gray" onclick="selectFilterColor(this, 'gray')"></button>
+                        <button type="button" class="filter-swatch-item" style="--swatch-color: #f0f0f2;"
+                            data-color="white" title="Optical White"
+                            onclick="selectFilterColor(this, 'white')"></button>
+                        <button type="button" class="filter-swatch-item" style="--swatch-color: #162238;"
+                            data-color="navy" title="Deep Navy" onclick="selectFilterColor(this, 'navy')"></button>
+                        <button type="button" class="filter-swatch-item" style="--swatch-color: #404537;"
+                            data-color="olive" title="Tactical Olive"
+                            onclick="selectFilterColor(this, 'olive')"></button>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="filter-heading mb-0">Max Budget</label>
+                        <span class="text-xs font-bold" id="priceDisplay">Rs. 60,000</span>
+                    </div>
+                    <input type="range" id="priceRange" min="5000" max="60000" step="1000" value="60000"
+                        class="w-full accent-black cursor-pointer" oninput="handlePriceSlider(this)">
+                    <div class="flex items-center gap-2 mt-3">
+                        <div class="flex-1">
+                            <span class="text-[10px] uppercase font-bold text-gray-400 block mb-1">Min (Rs.)</span>
+                            <input type="number" id="minPriceInput" class="vtx-input text-xs py-1.5" placeholder="5000"
+                                min="0" step="1000" oninput="handleMinPriceChange(this)">
+                        </div>
+                        <div class="flex-1">
+                            <span class="text-[10px] uppercase font-bold text-gray-400 block mb-1">Max (Rs.)</span>
+                            <input type="number" id="maxPriceInput" class="vtx-input text-xs py-1.5" placeholder="60000"
+                                min="0" step="1000" oninput="handleMaxPriceChange(this)">
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1 mt-2.5">
+                        <button type="button"
+                            class="text-[10px] px-2 py-1 bg-gray-100 hover:bg-black hover:text-white rounded transition font-medium"
+                            onclick="setPriceBracket(0, 15000)">&lt; 15K</button>
+                        <button type="button"
+                            class="text-[10px] px-2 py-1 bg-gray-100 hover:bg-black hover:text-white rounded transition font-medium"
+                            onclick="setPriceBracket(15000, 30000)">15K - 30K</button>
+                        <button type="button"
+                            class="text-[10px] px-2 py-1 bg-gray-100 hover:bg-black hover:text-white rounded transition font-medium"
+                            onclick="setPriceBracket(30000, 60000)">30K+</button>
+                        <button type="button"
+                            class="text-[10px] px-2 py-1 bg-gray-100 hover:bg-black hover:text-white rounded transition font-medium"
+                            onclick="setPriceBracket(0, 60000)">All</button>
+                    </div>
+                </div>
+
+                <button type="button" class="vtx-btn outline block sm" onclick="resetAllFilters()">Reset All
+                    Filters</button>
+            </aside>
+
+            <section class="shop-main">
+                <div class="shop-controls-bar">
+                    <div class="flex items-center gap-3">
+                        <button type="button" class="vtx-btn outline sm md:hidden" onclick="toggleMobileFilter()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <line x1="4" y1="21" x2="4" y2="14"></line>
+                                <line x1="4" y1="10" x2="4" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12" y2="3"></line>
+                                <line x1="20" y1="21" x2="20" y2="16"></line>
+                                <line x1="20" y1="12" x2="20" y2="3"></line>
+                            </svg>
+                            Filters
+                        </button>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-gray-500"
+                            id="resultCountLabel">Loading catalog...</span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <label for="sortSelect"
+                            class="text-xs font-bold uppercase tracking-wider text-gray-400 hidden sm:inline">Sort
+                            By:</label>
+                        <select id="sortSelect" class="shop-sort-select" onchange="handleFilterChange()">
+                            <option value="featured">Featured Collection</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="newest">Newest Drops</option>
+                            <option value="rating">Highest Rated</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="product-grid" id="productGrid">
+                </div>
+
+                <div class="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-gray-100"
+                    id="paginationWrap">
+                    <div class="text-xs text-gray-500 font-medium" id="paginationSummary">
+                        Showing Page 1 of 1
+                    </div>
+                    <div class="flex items-center gap-1.5" id="paginationButtons">
+                    </div>
+                </div>
+
+                <div id="emptyCatalogState" class="hidden text-center py-16">
+                    <p class="text-base font-bold text-gray-400 uppercase tracking-widest mb-2">No Matching Artifacts
+                        Found</p>
+                    <p class="text-xs text-gray-500 mb-4">Try clearing active search criteria or adjusting your price
+                        thresholds.</p>
+                    <button type="button" class="vtx-btn outline sm" onclick="resetAllFilters()">Clear All
+                        Filters</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer mt-24">
+        <div class="footer-inner">
+            <div class="footer-copy">
+                &copy; 2026 VORTEX APPAREL. ALL RIGHTS RESERVED.
+            </div>
+            <ul class="footer-links">
+                <li><a href="shop.html" class="footer-link">Catalog</a></li>
+                <li><a href="order-history.html" class="footer-link">Track Delivery</a></li>
+                <li><a href="auth.html" class="footer-link">Client Sign In</a></li>
+                <li><a href="admin/admin-login.html" class="footer-link">Terminal Console</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <div class="search-overlay-modal" id="searchModal" onclick="closeSearchOnBackdrop(event)">
+        <div class="search-box-card">
+            <div class="search-input-wrap">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="searchInput" class="search-input-field"
+                    placeholder="Search products by keyword, GSM, cut..." onkeydown="handleGlobalSearchKey(event)">
+                <button type="button" class="action-btn" onclick="closeSearchModal()">✕</button>
+            </div>
+            <div class="search-shortcuts">
+                <div class="search-shortcut-title">Suggested Inquiries</div>
+                <div class="search-shortcut-tags">
+                    <button type="button" class="search-shortcut-tag" onclick="quickSearchTag('Pima')">320 GSM
+                        Pima</button>
+                    <button type="button" class="search-shortcut-tag" onclick="quickSearchTag('Kinetic')">Kinetic
+                        Compression</button>
+                    <button type="button" class="search-shortcut-tag" onclick="quickSearchTag('Hoodie')">French Terry
+                        Hoodie</button>
+                    <button type="button" class="search-shortcut-tag" onclick="quickSearchTag('Cargo')">Cordura
+                        Pant</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="search-overlay-modal" id="wishlistModal" onclick="closeWishlistOnBackdrop(event)">
+        <div
+            class="bg-white rounded-2xl max-w-xl w-full p-6 md:p-8 shadow-2xl border border-gray-200 relative m-4 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-4 border-b border-gray-100">
+                <div>
+                    <h3 class="text-base font-extrabold uppercase tracking-wider">Saved Wishlist Artifacts</h3>
+                    <p class="text-xs text-gray-500 mt-0.5" id="wishlistModalSub">Items saved for future acquisition</p>
+                </div>
+                <button type="button" class="action-btn" onclick="closeWishlistModal()">✕</button>
+            </div>
+            <div class="overflow-y-auto flex-1 py-4 divide-y divide-gray-100" id="wishlistItemsContainer">
+            </div>
+            <div class="pt-4 border-t border-gray-100 flex items-center justify-between">
+                <a href="profile.html" class="text-xs font-bold text-gray-600 hover:text-black underline">View in Client
+                    Profile →</a>
+                <button type="button" class="vtx-btn sm" onclick="closeWishlistModal()">Continue Browsing</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="cart.js"></script>
+    <script>
+        let currentSizeFilter = 'all';
+        let currentColorFilter = 'all';
+        let currentMinPrice = 0;
+        let currentPage = 1;
+        let totalPages = 1;
+        let totalCount = 0;
+        const itemsPerPage = 9;
+        let filterDebounceTimer = null;
+        let currentLoadedItems = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const categoryParam = params.get('category');
+            const genderParam = params.get('gender');
+            const searchParam = params.get('search') || params.get('q') || params.get('keyword');
+            const minPriceParam = params.get('minPrice');
+            const maxPriceParam = params.get('maxPrice');
+            const sizeParam = params.get('size');
+            const colorParam = params.get('color');
+            const sortParam = params.get('sort');
+            const pageParam = params.get('page');
+
+            if (pageParam) {
+                currentPage = Math.max(1, parseInt(pageParam) || 1);
+            }
+
+            if (categoryParam) {
+                const radio = document.querySelector(`input[name="categoryFilter"][value="${categoryParam}"]`);
+                if (radio) radio.checked = true;
+            }
+
+            if (genderParam) {
+                const radio = document.querySelector(`input[name="genderFilter"][value="${genderParam}"]`);
+                if (radio) radio.checked = true;
+            }
+
+            if (searchParam) {
+                const searchInput = document.getElementById('filterSearchInput');
+                if (searchInput) searchInput.value = searchParam;
+            }
+
+            if (minPriceParam) {
+                currentMinPrice = parseFloat(minPriceParam) || 0;
+                const minInp = document.getElementById('minPriceInput');
+                if (minInp) minInp.value = minPriceParam;
+            }
+
+            if (maxPriceParam) {
+                const slider = document.getElementById('priceRange');
+                if (slider) slider.value = maxPriceParam;
+                const maxInp = document.getElementById('maxPriceInput');
+                if (maxInp) maxInp.value = maxPriceParam;
+                const disp = document.getElementById('priceDisplay');
+                if (disp) disp.textContent = 'Rs. ' + Number(maxPriceParam).toLocaleString('en-LK');
+            }
+
+            if (sizeParam) {
+                currentSizeFilter = sizeParam;
+                document.querySelectorAll('.filter-size-pill').forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-size') === sizeParam);
+                });
+            }
+
+            if (colorParam) {
+                currentColorFilter = colorParam;
+                document.querySelectorAll('.filter-swatch-item').forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-color') === colorParam);
+                });
+            }
+
+            if (sortParam) {
+                const sortSelect = document.getElementById('sortSelect');
+                if (sortSelect) sortSelect.value = sortParam;
+            }
+
+            fetchFilteredCatalog(currentPage);
+
+            window.addEventListener('vortex:catalog-updated', () => {
+                fetchFilteredCatalog(currentPage);
+            });
+
+            window.addEventListener('vortex:wishlist-updated', () => {
+                if (currentLoadedItems.length > 0) {
+                    renderProductsList(currentLoadedItems);
+                }
+            });
+        });
+
+        async function fetchFilteredCatalog(targetPage = 1) {
+            currentPage = targetPage;
+            const grid = document.getElementById('productGrid');
+            const emptyState = document.getElementById('emptyCatalogState');
+            const resultLabel = document.getElementById('resultCountLabel');
+            if (!grid) return;
+
+            const category = document.querySelector('input[name="categoryFilter"]:checked')?.value || 'all';
+            const gender = document.querySelector('input[name="genderFilter"]:checked')?.value || 'all';
+            const searchKeyword = (document.getElementById('filterSearchInput')?.value || '').trim();
+            const maxPrice = parseFloat(document.getElementById('priceRange')?.value || 60000);
+            const sortOrder = document.getElementById('sortSelect')?.value || 'featured';
+
+            const params = new URLSearchParams();
+            if (category && category !== 'all') params.set('category', category);
+            if (gender && gender !== 'all') params.set('gender', gender);
+            if (searchKeyword) params.set('search', searchKeyword);
+            if (currentMinPrice > 0) params.set('minPrice', currentMinPrice);
+            if (maxPrice && maxPrice < 60000) params.set('maxPrice', maxPrice);
+            if (currentSizeFilter && currentSizeFilter !== 'all') params.set('size', currentSizeFilter);
+            if (currentColorFilter && currentColorFilter !== 'all') params.set('color', currentColorFilter);
+            if (sortOrder && sortOrder !== 'featured') params.set('sort', sortOrder);
+            params.set('page', currentPage);
+            params.set('limit', itemsPerPage);
+
+            const queryString = params.toString();
+            try {
+                const newRelativePath = queryString ? (window.location.pathname + '?' + queryString) : window.location.pathname;
+                window.history.replaceState(null, '', newRelativePath);
+            } catch (e) { }
+
+            let fetchUrl = 'api/products' + (queryString ? '?' + queryString : '');
+
+            try {
+                const response = await fetch(fetchUrl);
+                if (response.ok) {
+                    const res = await response.json();
+                    if (res && res.status) {
+                        let items = [];
+                        if (Array.isArray(res.data)) {
+                            items = res.data;
+                            totalCount = items.length;
+                            totalPages = Math.max(1, Math.ceil(totalCount / itemsPerPage));
+                        } else if (res.data && typeof res.data === 'object') {
+                            items = res.data.products || res.data.items || [];
+                            totalCount = typeof res.data.totalCount === 'number' ? res.data.totalCount : items.length;
+                            totalPages = typeof res.data.totalPages === 'number' ? res.data.totalPages : 1;
+                            currentPage = typeof res.data.page === 'number' ? res.data.page : currentPage;
+                        }
+                        currentLoadedItems = items;
+                        renderProductsList(items);
+                        renderPagination(currentPage, totalPages, totalCount);
+                        return;
+                    }
+                }
+            } catch (err) { }
+
+            if (window.VortexCart && Array.isArray(window.VortexCart.catalog)) {
+                let items = [...window.VortexCart.catalog];
+                items = items.filter(item => {
+                    if (category !== 'all' && item.category !== category) return false;
+                    if (gender !== 'all' && item.gender !== gender && item.gender !== 'unisex') return false;
+                    if (item.price > maxPrice) return false;
+                    if (currentMinPrice > 0 && item.price < currentMinPrice) return false;
+                    if (currentSizeFilter !== 'all' && !item.sizes.includes(currentSizeFilter)) return false;
+                    if (currentColorFilter !== 'all') {
+                        const hasColor = item.colors.some(c => c.name.toLowerCase().includes(currentColorFilter));
+                        if (!hasColor) return false;
+                    }
+                    if (searchKeyword) {
+                        const kw = searchKeyword.toLowerCase();
+                        const matchTitle = item.title.toLowerCase().includes(kw);
+                        const matchDesc = item.description.toLowerCase().includes(kw);
+                        const matchGsm = item.gsm ? item.gsm.toString().includes(kw) : false;
+                        if (!matchTitle && !matchDesc && !matchGsm) return false;
+                    }
+                    return true;
+                });
+
+                if (sortOrder === 'price-low') {
+                    items.sort((a, b) => a.price - b.price);
+                } else if (sortOrder === 'price-high') {
+                    items.sort((a, b) => b.price - a.price);
+                } else if (sortOrder === 'rating') {
+                    items.sort((a, b) => b.rating - a.rating);
+                }
+
+                totalCount = items.length;
+                totalPages = Math.max(1, Math.ceil(totalCount / itemsPerPage));
+                if (currentPage > totalPages) currentPage = 1;
+                const startIdx = (currentPage - 1) * itemsPerPage;
+                const pageSlice = items.slice(startIdx, startIdx + itemsPerPage);
+                currentLoadedItems = pageSlice;
+                renderProductsList(pageSlice);
+                renderPagination(currentPage, totalPages, totalCount);
+            }
+        }
+
+        function renderProductsList(items) {
+            const grid = document.getElementById('productGrid');
+            const emptyState = document.getElementById('emptyCatalogState');
+            const resultLabel = document.getElementById('resultCountLabel');
+            if (!grid) return;
+
+            if (resultLabel) {
+                resultLabel.textContent = `Showing ${items.length} ${items.length === 1 ? 'piece' : 'pieces'} (Total: ${totalCount})`;
+            }
+
+            if (items.length === 0) {
+                grid.innerHTML = '';
+                if (emptyState) emptyState.classList.remove('hidden');
+                renderPagination(1, 0, 0);
+                return;
+            }
+
+            if (emptyState) emptyState.classList.add('hidden');
+            grid.innerHTML = items.map(p => {
+                const prodId = p.rawId || p.id;
+                const isWishlisted = window.VortexWishlist && window.VortexWishlist.has(prodId);
+                const prodTitle = p.title || p.name || 'VORTEX Engineered products';
+                const prodPrice = (window.VortexCart && window.VortexCart.formatMoney) ? window.VortexCart.formatMoney(p.price) : ('Rs. ' + Number(p.price).toLocaleString('en-LK', { minimumFractionDigits: 2 }));
+                const prodImage = p.image || (Array.isArray(p.images) && p.images.length > 0 ? p.images[0] : 'assets/tee.jpg');
+                const prodBadge = p.badge || `VORTEX PREMIUM [0${prodId}/250]`;
+                const prodCategory = p.categoryName || p.category || 'Technical Apparel';
+                const prodGsm = p.gsm || 300;
+                const prodStock = typeof p.stock === 'number' ? p.stock : 20;
+                const stockLabel = prodStock < 10 ? `Only ${prodStock} left` : 'In Stock';
+                const colors = Array.isArray(p.colors) ? p.colors : [{ name: 'Onyx Black', hex: '#0a0a0c' }];
+                const sizes = Array.isArray(p.sizes) ? p.sizes : ['S', 'M', 'L', 'XL'];
+
+                return `
+                    <div class="product-card">
+                        <div class="product-card-media relative">
+                            <span class="vtx-badge product-card-badge">${prodBadge}</span>
+                            <button type="button" class="wishlist-heart-btn absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/85 hover:bg-white backdrop-blur flex items-center justify-center transition shadow-sm ${isWishlisted ? 'text-red-500' : 'text-gray-400 hover:text-black'}" onclick="toggleProductWishlist(${prodId}, event)" title="${isWishlisted ? 'Remove from Saved Wishlist' : 'Save to Wishlist'}">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="${isWishlisted ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                </svg>
+                            </button>
+                            <a href="product-detail.html?id=${prodId}">
+                                <img src="${prodImage}" alt="${prodTitle}" class="product-card-img" loading="lazy">
+                            </a>
+                            <div class="product-card-quick-actions">
+                                <button type="button" class="quick-action-btn" onclick="quickAddToCart('${prodId}')">Quick Add</button>
+                                <a href="product-detail.html?id=${prodId}" class="quick-action-btn">Inspect</a>
+                            </div>
+                        </div>
+                        <div class="product-card-content">
+                            <span class="product-card-cat">${prodCategory} • ${prodGsm} GSM</span>
+                            <h3 class="product-card-title">
+                                <a href="product-detail.html?id=${prodId}" class="hover:underline">${prodTitle}</a>
+                            </h3>
+                            <div class="flex items-center gap-1.5 my-2">
+                                ${colors.map(c => `
+                                    <span class="w-3 h-3 rounded-full border border-gray-300" style="background-color: ${c.hex};" title="${c.name}"></span>
+                                `).join('')}
+                                <span class="text-[11px] text-gray-400 ml-1">(${sizes.join('/')})</span>
+                            </div>
+                            <div class="product-card-price-row">
+                                <span class="product-card-price">${prodPrice}</span>
+                                <span class="text-xs text-emerald-600 font-bold">${stockLabel}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPagination(page, total, count) {
+            const wrap = document.getElementById('paginationWrap');
+            const summary = document.getElementById('paginationSummary');
+            const buttons = document.getElementById('paginationButtons');
+            if (!wrap || !buttons) return;
+
+            if (!count || total <= 1) {
+                wrap.style.display = total > 1 ? 'flex' : 'none';
+            } else {
+                wrap.style.display = 'flex';
+            }
+
+            if (summary) {
+                summary.textContent = `Page ${page} of ${total} (${count} ${count === 1 ? 'piece' : 'pieces'})`;
+            }
+
+            let html = '';
+            html += `<button type="button" class="px-3 py-1.5 rounded border border-gray-200 text-xs font-semibold ${page <= 1 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-gray-100'}" ${page <= 1 ? 'disabled' : ''} onclick="goToPage(${page - 1})">‹ Prev</button>`;
+
+            for (let p = 1; p <= total; p++) {
+                if (p === 1 || p === total || (p >= page - 2 && p <= page + 2)) {
+                    html += `<button type="button" class="w-8 h-8 rounded text-xs font-bold transition ${p === page ? 'bg-black text-white' : 'border border-gray-200 hover:bg-gray-100 text-gray-700'}" onclick="goToPage(${p})">${p}</button>`;
+                } else if (p === page - 3 || p === page + 3) {
+                    html += `<span class="px-1 text-xs text-gray-400">...</span>`;
+                }
+            }
+
+            html += `<button type="button" class="px-3 py-1.5 rounded border border-gray-200 text-xs font-semibold ${page >= total ? 'opacity-40 cursor-not-allowed' : 'hover:bg-gray-100'}" ${page >= total ? 'disabled' : ''} onclick="goToPage(${page + 1})">Next ›</button>`;
+            buttons.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            if (page < 1 || page > totalPages || page === currentPage) return;
+            currentPage = page;
+            fetchFilteredCatalog(page);
+            window.scrollTo({ top: 350, behavior: 'smooth' });
+        }
+
+        function toggleProductWishlist(productId, e) {
+            if (e) {
+                e.stopPropagation();
+                e.preventDefault();
+            }
+            if (!window.VortexWishlist) return;
+            const added = window.VortexWishlist.toggle(productId);
+            renderProductsList(currentLoadedItems);
+            if (window.VortexCart && window.VortexCart.showToast) {
+                window.VortexCart.showToast(added ? 'Saved to Wishlist' : 'Removed from Wishlist', added ? 'success' : 'info');
+            }
+        }
+
+        async function openWishlistModal() {
+            const modal = document.getElementById('wishlistModal');
+            const container = document.getElementById('wishlistItemsContainer');
+            const sub = document.getElementById('wishlistModalSub');
+            if (!modal || !container) return;
+
+            const ids = window.VortexWishlist ? window.VortexWishlist.getIds() : [];
+            if (sub) sub.textContent = `${ids.length} ${ids.length === 1 ? 'artifact' : 'artifacts'} saved in current profile`;
+
+            if (ids.length === 0) {
+                container.innerHTML = `
+                    <div class="py-12 text-center">
+                        <p class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-1">Your Wishlist is Empty</p>
+                        <p class="text-xs text-gray-500">Click the heart icon on any products to bookmark it for later.</p>
+                    </div>
+                `;
+                modal.classList.add('active');
+                return;
+            }
+
+            let catalog = (window.VortexCart && window.VortexCart.catalog) ? window.VortexCart.catalog : [];
+            let savedItems = ids.map(id => {
+                let found = catalog.find(p => p.rawId === id || p.id === id || p.id === ('vtx-' + String(id).padStart(3, '0')));
+                if (!found) {
+                    found = { id: id, rawId: id, title: 'VORTEX Technical Piece #' + id, price: 14000, image: 'assets/tee.jpg', category: 'tees' };
+                }
+                return found;
+            });
+
+            container.innerHTML = savedItems.map(item => `
+                <div class="flex items-center justify-between py-3 gap-3">
+                    <div class="flex items-center gap-3">
+                        <img src="${item.image || 'assets/tee.jpg'}" alt="${item.title}" class="w-12 h-14 object-cover rounded border border-gray-200">
+                        <div>
+                            <h4 class="text-xs font-bold text-gray-900">${item.title}</h4>
+                            <span class="text-[11px] font-mono font-bold text-gray-600 block mt-0.5">Rs. ${Number(item.price).toLocaleString('en-LK', { minimumFractionDigits: 2 })}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" class="vtx-btn sm" onclick="quickAddToCart('${item.rawId || item.id}')">Add to Bag</button>
+                        <button type="button" class="action-btn text-xs text-gray-400 hover:text-red-500" onclick="removeWishlistItem(${item.rawId || item.id})">✕</button>
+                    </div>
+                </div>
+            `).join('');
+
+            modal.classList.add('active');
+        }
+
+        function removeWishlistItem(id) {
+            if (window.VortexWishlist) {
+                window.VortexWishlist.remove(id);
+                openWishlistModal();
+                renderProductsList(currentLoadedItems);
+            }
+        }
+
+        function closeWishlistModal() {
+            document.getElementById('wishlistModal')?.classList.remove('active');
+        }
+
+        function closeWishlistOnBackdrop(e) {
+            if (e.target.id === 'wishlistModal') closeWishlistModal();
+        }
+
+        function quickAddToCart(productId) {
+            if (!window.VortexCart) return;
+            const product = window.VortexCart.getProductById(productId);
+            if (!product) return;
+            window.VortexCart.addToCart({
+                id: product.id,
+                rawId: product.rawId || productId,
+                title: product.title || product.name,
+                price: product.price,
+                image: product.image || 'assets/tee.jpg',
+                size: (product.sizes && product.sizes.length > 0) ? product.sizes[0] : 'M',
+                color: (product.colors && product.colors.length > 0) ? product.colors[0].name : 'Onyx Black',
+                quantity: 1,
+                maxStock: product.stock || 25
+            });
+        }
+
+        function handleFilterChange() {
+            if (filterDebounceTimer) clearTimeout(filterDebounceTimer);
+            filterDebounceTimer = setTimeout(() => {
+                currentPage = 1;
+                fetchFilteredCatalog(1);
+            }, 120);
+        }
+
+        function clearSearchInput() {
+            const input = document.getElementById('filterSearchInput');
+            if (input) {
+                input.value = '';
+                handleFilterChange();
+            }
+        }
+
+        function handlePriceSlider(slider) {
+            const val = parseFloat(slider.value);
+            document.getElementById('priceDisplay').textContent = 'Rs. ' + val.toLocaleString('en-LK');
+            const maxInp = document.getElementById('maxPriceInput');
+            if (maxInp) maxInp.value = val;
+            handleFilterChange();
+        }
+
+        function handleMinPriceChange(input) {
+            currentMinPrice = parseFloat(input.value) || 0;
+            handleFilterChange();
+        }
+
+        function handleMaxPriceChange(input) {
+            const val = parseFloat(input.value);
+            if (!isNaN(val) && val > 0) {
+                const slider = document.getElementById('priceRange');
+                if (slider) slider.value = Math.min(val, 60000);
+                document.getElementById('priceDisplay').textContent = 'Rs. ' + val.toLocaleString('en-LK');
+            }
+            handleFilterChange();
+        }
+
+        function setPriceBracket(min, max) {
+            currentMinPrice = min;
+            const minInp = document.getElementById('minPriceInput');
+            if (minInp) minInp.value = min > 0 ? min : '';
+            const maxInp = document.getElementById('maxPriceInput');
+            if (maxInp) maxInp.value = max < 60000 ? max : '';
+            const slider = document.getElementById('priceRange');
+            if (slider) slider.value = max;
+            document.getElementById('priceDisplay').textContent = 'Rs. ' + max.toLocaleString('en-LK');
+            handleFilterChange();
+        }
+
+        function selectFilterSize(btn, size) {
+            document.querySelectorAll('.filter-size-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentSizeFilter = size;
+            handleFilterChange();
+        }
+
+        function selectFilterColor(btn, color) {
+            document.querySelectorAll('.filter-swatch-item').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentColorFilter = color;
+            handleFilterChange();
+        }
+
+        function resetAllFilters() {
+            const allCat = document.querySelector('input[name="categoryFilter"][value="all"]');
+            if (allCat) allCat.checked = true;
+            const allGen = document.querySelector('input[name="genderFilter"][value="all"]');
+            if (allGen) allGen.checked = true;
+            const searchInp = document.getElementById('filterSearchInput');
+            if (searchInp) searchInp.value = '';
+            const slider = document.getElementById('priceRange');
+            if (slider) slider.value = 60000;
+            document.getElementById('priceDisplay').textContent = 'Rs. 60,000';
+            const minInp = document.getElementById('minPriceInput');
+            if (minInp) minInp.value = '';
+            const maxInp = document.getElementById('maxPriceInput');
+            if (maxInp) maxInp.value = '';
+            currentMinPrice = 0;
+            currentSizeFilter = 'all';
+            currentColorFilter = 'all';
+            document.querySelectorAll('.filter-size-pill').forEach(b => b.classList.remove('active'));
+            document.querySelector('.filter-size-pill[data-size="all"]')?.classList.add('active');
+            document.querySelectorAll('.filter-swatch-item').forEach(b => b.classList.remove('active'));
+            document.querySelector('.filter-swatch-item[data-color="all"]')?.classList.add('active');
+            const sortSelect = document.getElementById('sortSelect');
+            if (sortSelect) sortSelect.value = 'featured';
+            fetchFilteredCatalog();
+        }
+
+        function toggleMobileFilter() {
+            document.getElementById('filterSidebar')?.classList.toggle('mobile-open');
+        }
+
+        function toggleMobileNav() {
+            const nav = document.querySelector('.nav-links');
+            if (nav) {
+                nav.classList.toggle('mobile-open');
+                if (nav.classList.contains('mobile-open')) {
+                    nav.style.display = 'flex';
+                    nav.style.flexDirection = 'column';
+                    nav.style.position = 'fixed';
+                    nav.style.top = '76px';
+                    nav.style.left = '0';
+                    nav.style.width = '100%';
+                    nav.style.background = '#ffffff';
+                    nav.style.padding = '24px';
+                    nav.style.borderBottom = '1px solid #eaeaea';
+                } else {
+                    nav.style.display = '';
+                }
+            }
+        }
+
+        function openSearchModal() {
+            const m = document.getElementById('searchModal');
+            if (m) {
+                m.classList.add('active');
+                setTimeout(() => document.getElementById('searchInput')?.focus(), 100);
+            }
+        }
+
+        function closeSearchModal() {
+            document.getElementById('searchModal')?.classList.remove('active');
+        }
+
+        function closeSearchOnBackdrop(e) {
+            if (e.target.id === 'searchModal') closeSearchModal();
+        }
+
+        function handleGlobalSearchKey(e) {
+            if (e.key === 'Enter') {
+                const q = e.target.value.trim();
+                if (q) {
+                    const filterInput = document.getElementById('filterSearchInput');
+                    if (filterInput) filterInput.value = q;
+                    closeSearchModal();
+                    handleFilterChange();
+                }
+            }
+        }
+
+        function quickSearchTag(tag) {
+            const filterInput = document.getElementById('filterSearchInput');
+            if (filterInput) filterInput.value = tag;
+            closeSearchModal();
+            handleFilterChange();
+        }
+    </script>
+</body>
+
+</html>

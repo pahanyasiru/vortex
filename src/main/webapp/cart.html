@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Bag — VORTEX</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        vortexDark: '#0a0a0c',
+                        vortexLight: '#f6f6f7',
+                        vortexMuted: '#888892',
+                        vortexSubtle: '#575760',
+                        vortexBorder: '#eaeaea'
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="store.css">
+</head>
+
+<body class="bg-white text-vortexDark font-sans antialiased overflow-x-hidden">
+
+    <header class="site-header" id="header">
+        <div class="w-full max-w-7xl mx-auto flex items-center justify-between">
+            <a href="index.html" class="brand-logo">
+                <img src="vortex logo2.png" alt="VORTEX" class="h-6 md:h-7 w-auto object-contain">
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="shop.html?category=sportswear" class="nav-item">Sportswear</a></li>
+                <li><a href="shop.html?category=tees" class="nav-item">Heavyweight Tees</a></li>
+                <li><a href="shop.html?category=outerwear" class="nav-item">Designer Capsule</a></li>
+                <li><a href="shop.html" class="nav-item">Catalog</a></li>
+                <li><a href="auth.html" class="nav-item" id="nav-auth-btn">SIGN IN</a></li>
+            </ul>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <a href="shop.html" class="action-btn" title="Catalog">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </a>
+
+                <a href="auth.html" class="action-btn nav-user-btn" id="navUserBtn" title="Account / Sign In"
+                    onclick="handleNavUserClick(event)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </a>
+
+                <a href="cart.html" class="action-btn" title="Shopping Bag">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span class="action-badge" id="cartBadge">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <nav class="vtx-breadcrumbs">
+            <a href="index.html">Home</a>
+            <span class="sep">/</span>
+            <a href="shop.html">Shop</a>
+            <span class="sep">/</span>
+            <span class="current">Shopping Bag</span>
+        </nav>
+
+        <div class="vtx-section-header">
+            <span class="vtx-eyebrow">Checkout Terminal // Stage 01</span>
+            <h1 class="vtx-page-title">Curated Selection Bag</h1>
+            <p class="vtx-page-sub">Review active allocations, adjust variant dimensions, and proceed to insured logistics dispatch.</p>
+        </div>
+
+        <div class="cart-checkout-layout" id="cartContentWrap">
+            <div class="overflow-x-auto">
+                <table class="cart-table">
+                    <thead>
+                        <tr>
+                            <th>Piece Specification</th>
+                            <th>Unit Value</th>
+                            <th>Quantity & Limit</th>
+                            <th>Subtotal</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="cartTableBody">
+                    </tbody>
+                </table>
+
+                <div class="flex items-center justify-between mt-6 pt-6 border-t border-gray-200">
+                    <a href="shop.html"
+                        class="text-xs uppercase font-bold tracking-wider hover:underline flex items-center gap-2">
+                        ← Continue Exploring
+                    </a>
+                    <button
+                        class="text-xs uppercase font-bold tracking-wider text-gray-500 hover:text-red-600 transition"
+                        onclick="handleClearCart()">
+                        Clear Bag
+                    </button>
+                </div>
+            </div>
+
+            <div class="cart-summary-card">
+                <h3 class="cart-summary-title">Summary & Dispatch</h3>
+
+                <div class="cart-summary-row">
+                    <span>Selected Artifacts:</span>
+                    <span id="summaryItemCount">0 pieces</span>
+                </div>
+
+                <div class="cart-summary-row">
+                    <span>Base Subtotal:</span>
+                    <span id="summarySubtotal">Rs. 0.00</span>
+                </div>
+
+                <div class="cart-summary-row">
+                    <span>Insured Global Courier:</span>
+                    <span id="summaryShipping">Calculated next</span>
+                </div>
+
+                <div class="cart-summary-row" id="discountRow" style="display: none;">
+                    <span class="text-emerald-600 font-bold">VORTEX Promo (10%):</span>
+                    <span class="text-emerald-600 font-bold" id="summaryDiscount">-Rs. 0.00</span>
+                </div>
+
+                <div class="vtx-promo-input-row">
+                    <input type="text" id="promoInput" class="vtx-promo-input" placeholder="Promo code (e.g. VORTEX10)">
+                    <button class="vtx-btn sm" onclick="applyPromo()">Apply</button>
+                </div>
+
+                <div class="cart-summary-row total">
+                    <span>Estimated Total:</span>
+                    <span id="summaryTotal">Rs. 0.00</span>
+                </div>
+
+                <div class="text-[11px] text-gray-500 my-4 leading-normal bg-white p-3 border border-gray-200 rounded">
+                    Or 3 interest-free payments of <strong id="summaryInstallment">Rs. 0.00</strong> with <strong
+                        class="text-[#ff3366]">Koko</strong> or <strong class="text-[#00d68f]">Mint Pay</strong> at
+                    checkout.
+                </div>
+
+                <a href="checkout.html" class="vtx-btn block text-center" id="checkoutBtn">
+                    PROCEED TO SECURE CHECKOUT →
+                </a>
+
+                <div class="mt-6 flex flex-col gap-2 text-[11px] text-gray-400 font-mono text-center">
+                    <span>COMPLIMENTARY RETURNS WITHIN 30 DAYS</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="cartEmptyState" class="hidden text-center py-20 border border-gray-200 rounded-lg">
+            <svg class="mx-auto mb-4 text-gray-300" width="48" height="48" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.5">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            <h3 class="text-lg font-bold uppercase tracking-wider mb-2">Your Shopping cart is currently Empty</h3>
+            <p class="text-xs text-gray-500 mb-6 max-w-sm mx-auto">No prodcuts currently reserved. Explore our curated collections to select pieces.</p>
+            <a href="shop.html" class="vtx-btn">Explore Catalog →</a>
+        </div>
+    </main>
+
+    <footer class="site-footer mt-24">
+        <div class="footer-inner">
+            <div class="footer-copy">
+                &copy; 2026 VORTEX APPAREL. ALL RIGHTS RESERVED.
+            </div>
+            <ul class="footer-links">
+                <li><a href="shop.html" class="footer-link">Catalog</a></li>
+                <li><a href="order-history.html" class="footer-link">Track Delivery</a></li>
+                <li><a href="auth.html" class="footer-link">Sign In</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script src="cart.js"></script>
+    <script>
+        let discountRate = 0;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (window.VortexCart && window.VortexCart.syncCartFromBackend) {
+                await window.VortexCart.syncCartFromBackend();
+            }
+            renderCart();
+            window.addEventListener('vortex:cart-updated', () => renderCart());
+        });
+
+        function renderCart() {
+            if (!window.VortexCart) return;
+            const cart = window.VortexCart.getCart();
+            const tableBody = document.getElementById('cartTableBody');
+            const cartWrap = document.getElementById('cartContentWrap');
+            const emptyState = document.getElementById('cartEmptyState');
+
+            if (cart.length === 0) {
+                cartWrap.style.display = 'none';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            cartWrap.style.display = 'grid';
+            emptyState.classList.add('hidden');
+
+            tableBody.innerHTML = cart.map(item => `
+                <tr>
+                    <td>
+                        <div class="cart-item-flex">
+                            <a href="product-detail.html?id=${item.id}">
+                                <img src="${item.image}" alt="${item.title}" class="cart-item-thumb">
+                            </a>
+                            <div class="cart-item-meta">
+                                <h4><a href="product-detail.html?id=${item.id}" class="hover:underline">${item.title}</a></h4>
+                                <p>Variant: ${item.color} / Size: ${item.size}</p>
+                                <p class="text-xs text-gray-400 font-mono mt-1">SKU: ${item.sku || 'VTX-ITEM'}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="font-bold text-sm">${window.VortexCart.formatMoney(item.price)}</td>
+                    <td>
+                        <div class="vtx-qty-stepper">
+                            <button class="vtx-stepper-btn" onclick="updateQty('${item.id}', '${item.size}', '${item.color}', ${item.quantity - 1})">−</button>
+                            <input type="text" class="vtx-stepper-input" value="${item.quantity}" readonly>
+                            <button class="vtx-stepper-btn" onclick="updateQty('${item.id}', '${item.size}', '${item.color}', ${item.quantity + 1})">+</button>
+                        </div>
+                        <div class="text-[10px] text-gray-400 mt-1">Limit: ${item.maxStock || 25} max</div>
+                    </td>
+                    <td class="font-extrabold text-sm">${window.VortexCart.formatMoney(item.price * item.quantity)}</td>
+                    <td class="text-right">
+                        <button class="text-gray-400 hover:text-black p-2 font-bold" title="Remove" onclick="removeItem('${item.id}', '${item.size}', '${item.color}')">
+                            ✕
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            const subtotal = window.VortexCart.getSubtotal();
+            const count = window.VortexCart.getCartCount();
+            const discountAmt = subtotal * discountRate;
+            const shipping = subtotal >= 25000 ? 0 : 1500;
+            const total = subtotal - discountAmt + shipping;
+
+            document.getElementById('summaryItemCount').textContent = `${count} ${count === 1 ? 'piece' : 'pieces'}`;
+            document.getElementById('summarySubtotal').textContent = window.VortexCart.formatMoney(subtotal);
+            document.getElementById('summaryShipping').textContent = shipping === 0 ? 'FREE (Complimentary)' : window.VortexCart.formatMoney(shipping);
+
+            if (discountRate > 0) {
+                document.getElementById('discountRow').style.display = 'flex';
+                document.getElementById('summaryDiscount').textContent = `-${window.VortexCart.formatMoney(discountAmt)}`;
+            } else {
+                document.getElementById('discountRow').style.display = 'none';
+            }
+
+            document.getElementById('summaryTotal').textContent = window.VortexCart.formatMoney(total);
+            document.getElementById('summaryInstallment').textContent = window.VortexCart.formatMoney(total / 3);
+        }
+
+        function updateQty(id, size, color, qty) {
+            window.VortexCart.updateQuantity(id, size, color, qty);
+            renderCart();
+        }
+
+        function removeItem(id, size, color) {
+            window.VortexCart.removeFromCart(id, size, color);
+            renderCart();
+        }
+
+        function handleClearCart() {
+            if (confirm('Clear all items from your current shopping bag?')) {
+                window.VortexCart.clearCart();
+                renderCart();
+            }
+        }
+
+        function applyPromo() {
+            const code = document.getElementById('promoInput')?.value.trim().toUpperCase();
+            if (code === 'VORTEX10') {
+                discountRate = 0.10;
+                window.VortexCart.showToast('VORTEX10 applied: 10% discount activated', 'success');
+                renderCart();
+            } else if (code) {
+                window.VortexCart.showToast('Invalid or expired promotional code', 'warning');
+            }
+        }
+    </script>
+</body>
+
+</html>

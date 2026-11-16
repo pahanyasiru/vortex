@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Authentication Terminal — VORTEX OS</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body" style="background: radial-gradient(circle at 50% 20%, #151821 0%, #090a0d 100%); display: flex; align-items: center; justify-content: center; min-height: 100vh;">
+
+    <div style="width: 100%; max-width: 440px; padding: 24px;">
+        <div style="background: #11131a; border: 1px solid #252836; border-radius: 12px; padding: 36px 32px; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);">
+            
+            <div style="text-align: center; margin-bottom: 28px;">
+                <div style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px;">
+                    <span style="width: 10px; height: 10px; border-radius: 50%; background: #3b82f6; box-shadow: 0 0 12px #3b82f6;"></span>
+                    <span style="font-size: 0.7rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: #60a5fa;">VORTEX - Premium Apperal</span>
+                </div>
+                <h1 style="font-size: 1.5rem; font-weight: 800; color: #ffffff; letter-spacing: -0.02em;">Admin Login</h1>
+                <p style="font-size: 0.78rem; color: #828699; margin-top: 6px;">Privileged credentials required. Role verification enforced.</p>
+            </div>
+
+            <div id="adminErrorBox" style="display: none; background: rgba(244, 63, 94, 0.15); border: 1px solid #f43f5e; color: #f43f5e; padding: 10px 14px; border-radius: 6px; font-size: 0.8rem; margin-bottom: 16px;"></div>
+
+            <form onsubmit="handleAdminLogin(event)">
+                <div style="margin-bottom: 18px;">
+                    <label style="display: block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #828699; margin-bottom: 6px;">Administrator Identifier</label>
+                    <input type="text" id="adminUser" class="admin-input" style="width: 100%; box-sizing: border-box;" placeholder="Your Email Here..." required>
+                </div>
+
+                <div style="margin-bottom: 24px;">
+                    <label style="display: block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #828699; margin-bottom: 6px;">Security Key / Password</label>
+                    <input type="password" id="adminPass" class="admin-input" style="width: 100%; box-sizing: border-box;" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" id="adminSubmitBtn" class="admin-btn" style="width: 100%; padding: 12px; justify-content: center;">
+                    SIGN IN TO DASHBOARD →
+                </button>
+            </form>
+
+            <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #1e2029; display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: #626575;">
+                <a href="../index.html" style="color: #828699; text-decoration: none;">← Go back</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+    <script>
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            const errBox = document.getElementById('adminErrorBox');
+            errBox.style.display = 'none';
+            errBox.textContent = '';
+
+            const email = document.getElementById('adminUser').value.trim();
+            const password = document.getElementById('adminPass').value;
+            const btn = document.getElementById('adminSubmitBtn');
+
+            btn.disabled = true;
+            btn.textContent = 'AUTHENTICATING...';
+
+            try {
+                const response = await fetch('../api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email, password: password })
+                });
+
+                const res = await response.json();
+                if (res.status) {
+                    btn.textContent = 'ACCESS GRANTED...';
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 400);
+                } else {
+                    errBox.textContent = res.message || 'Authentication failed';
+                    errBox.style.display = 'block';
+                    btn.disabled = false;
+                    btn.textContent = 'SIGN IN TO DASHBOARD →';
+                }
+            } catch (err) {
+                errBox.textContent = 'Network or server error during authentication';
+                errBox.style.display = 'block';
+                btn.disabled = false;
+                btn.textContent = 'SIGN IN TO DASHBOARD →';
+            }
+        }
+    </script>
+</body>
+</html>

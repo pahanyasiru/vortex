@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Control & Stock Table Matrix — VORTEX OS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body class="admin-body">
+
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-brand">
+            <span style="font-weight: 900; letter-spacing: -0.04em; font-size: 1.1rem; color: #fff;">VORTEX</span>
+            <span class="admin-brand-tag">ADMIN OS</span>
+        </div>
+
+        <nav class="admin-nav">
+            <a href="dashboard.html" class="admin-nav-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>Store Analytics</span>
+            </a>
+
+            <a href="product-manager.html" class="admin-nav-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+                <span>Product Manager</span>
+            </a>
+
+            <a href="stock-manager.html" class="admin-nav-item active">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                    </path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+                <span>Stock Control</span>
+            </a>
+
+            <div
+                style="margin: 16px 0 8px 12px; font-size: 0.65rem; font-weight: 800; color: #494d61; letter-spacing: 0.14em; text-transform: uppercase;">
+                Navigation
+            </div>
+
+            <a href="../index.html" class="admin-nav-item" target="_blank">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+                <span>View Storefront ↗</span>
+            </a>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <span style="font-weight: 700; color: #fff; display: block;">Terminal Root</span>
+                    <span style="font-size: 0.65rem; color: #10b981;">● Role: ADMIN</span>
+                </div>
+                <button class="admin-btn sm secondary" onclick="VortexAdmin.logout()">Exit</button>
+            </div>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <button class="admin-btn sm secondary"
+                    onclick="document.getElementById('adminSidebar').classList.toggle('open')">☰</button>
+                <span style="font-size: 0.85rem; font-weight: 700; color: #fff;">Inventory & Stock Table Matrix</span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button type="button" class="admin-btn sm" onclick="openAddStockModal()">
+                    + Add Stocks
+                </button>
+                <button type="button" class="admin-btn sm secondary" onclick="exportStockCSV()">
+                    Export CSV Audit Sheet
+                </button>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <div
+                style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+                <div>
+                    <h1 style="font-size: 1.6rem; font-weight: 800; color: #ffffff; letter-spacing: -0.02em;">Inventory
+                        Control & Stock Combinations</h1>
+                    <p style="font-size: 0.82rem; color: var(--admin-muted); margin-top: 4px;">Direct management of
+                        product color/size permutations and <code>stocks_remaining</code> column integrity in the
+                        <code>stock</code> table.
+                    </p>
+                </div>
+
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <select id="stockProductFilter" class="admin-select" onchange="renderStockTable()">
+                        <option value="ALL">All products Models</option>
+                    </select>
+
+                    <select id="stockLevelFilter" class="admin-select" onchange="renderStockTable()">
+                        <option value="ALL">All Stock Levels</option>
+                        <option value="CRITICAL">Low Stock (&le; 5)</option>
+                        <option value="IN_STOCK">Adequate Stock (&gt; 5)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <div>
+                        <span class="admin-card-title">Colorway × Size Permutation Matrix</span>
+                        <p style="font-size: 0.75rem; color: var(--admin-muted); margin-top: 2px;">Records correspond
+                            1-to-1 with rows in the backend <code>stock</code> relational table.</p>
+                    </div>
+                    <span style="font-size: 0.72rem; color: #828699;" id="stockRecordCount">Loading matrix...</span>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Stock Row ID</th>
+                                <th>Parent products Model</th>
+                                <th>Colorway Specification</th>
+                                <th>Size Permutation</th>
+                                <th>stocks_remaining</th>
+                                <th>Health Indicator</th>
+                                <th>Quick Calibrate</th>
+                                <th style="text-align: right;">Manual Override</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stockTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="admin-modal-backdrop" id="stockModal" onclick="closeStockModalOnBackdrop(event)">
+        <div class="admin-modal-box" style="max-width: 480px;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--admin-border);">
+                <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff;">Adjust Inventory Quantity</h3>
+                <button class="admin-btn sm secondary" onclick="closeStockModal()">✕</button>
+            </div>
+
+            <form id="stockAdjustForm" onsubmit="handleStockFormSubmit(event)">
+                <input type="hidden" id="modalStockId" value="">
+
+                <div
+                    style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--admin-border); border-radius: 6px; padding: 12px; margin-bottom: 18px; font-size: 0.8rem;">
+                    <p style="font-weight: 700; color: #fff;" id="modalStockProductName">Product Title</p>
+                    <p style="color: #828699; margin-top: 2px;" id="modalStockVariant">Variant: Colorway / Size</p>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label
+                        style="display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--admin-muted); margin-bottom: 6px;">
+                        New Exact <code>stocks_remaining</code> Value *
+                    </label>
+                    <input type="number" id="modalStockInput" class="admin-input"
+                        style="width: 100%; box-sizing: border-box; font-size: 1.1rem; font-family: monospace;" required
+                        min="0">
+                </div>
+
+                <div style="margin-bottom: 24px;">
+                    <label
+                        style="display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--admin-muted); margin-bottom: 6px;">
+                        Operational Audit Reason
+                    </label>
+                    <select id="modalStockReason" class="admin-select" style="width: 100%; box-sizing: border-box;">
+                        <option value="SHIPMENT">New Inbound Factory Dispatch Batch</option>
+                        <option value="RETURN">Client Return Restocked & Passed Inspection</option>
+                        <option value="AUDIT">Periodic Physical Cycle Count Audit</option>
+                        <option value="DAMAGED">Damaged / Flawed products Disposed</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="admin-btn secondary" onclick="closeStockModal()">Cancel</button>
+                    <button type="submit" class="admin-btn">Commit to Stock Table</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="admin-modal-backdrop" id="addStockModal" onclick="closeAddStockModalOnBackdrop(event)">
+        <div class="admin-modal-box" style="max-width: 480px;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--admin-border);">
+                <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff;">Add Variant Stock Row</h3>
+                <button type="button" class="admin-btn sm secondary" onclick="closeAddStockModal()">✕</button>
+            </div>
+
+            <form id="addStockForm" onsubmit="handleAddStockFormSubmit(event)">
+                <div style="margin-bottom: 16px;">
+                    <label
+                        style="display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--admin-muted); margin-bottom: 6px;">
+                        products Product *
+                    </label>
+                    <select id="newStockProduct" class="admin-select" style="width: 100%; box-sizing: border-box;"
+                        required>
+                    </select>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                    <div>
+                        <label
+                            style="display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--admin-muted); margin-bottom: 6px;">
+                            Colorway *
+                        </label>
+                        <select id="newStockColor" class="admin-select" style="width: 100%; box-sizing: border-box;"
+                            required>
+                            <option value="1">Onyx Black</option>
+                            <option value="2">Concrete Gray</option>
+                            <option value="3">Stealth Black</option>
+                            <option value="4">Shadow Ash</option>
+                            <option value="5">Tactical Olive</option>
+                            <option value="6">Pitch Black</option>
+                            <option value="7">Matte Obsidian</option>
+                            <option value="8">White</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label
+                            style="display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--admin-muted); margin-bottom: 6px;">
+                            Size Permutation *
+                        </label>
+                        <select id="newStockSize" class="admin-select" style="width: 100%; box-sizing: border-box;"
+                            required>
+                            <option value="1">XS</option>
+                            <option value="2">S</option>
+                            <option value="3" selected>M</option>
+                            <option value="4">L</option>
+                            <option value="5">XL</option>
+                            <option value="6">XXL</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 24px;">
+                    <label
+                        style="display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--admin-muted); margin-bottom: 6px;">
+                        Initial Stock Quantity *
+                    </label>
+                    <input type="number" id="newStockQuantity" class="admin-input"
+                        style="width: 100%; box-sizing: border-box; font-size: 1.1rem; font-family: monospace;" required
+                        min="1" value="15">
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="admin-btn secondary" onclick="closeAddStockModal()">Cancel</button>
+                    <button type="submit" class="admin-btn" id="saveStockRowBtn">Commit Stock Row</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            await VortexAdmin.fetchStocks();
+            populateProductFilterOptions();
+            renderStockTable();
+        });
+
+        function populateProductFilterOptions() {
+            const stocks = VortexAdmin.getStocks();
+            const filterSelect = document.getElementById('stockProductFilter');
+            const uniqueProds = new Map();
+            stocks.forEach(s => {
+                if (s.productName && !uniqueProds.has(s.productId)) {
+                    uniqueProds.set(s.productId, s.productName);
+                }
+            });
+
+            filterSelect.innerHTML = '<option value="ALL">All products Models</option>' +
+                Array.from(uniqueProds.entries()).map(([pid, pname]) => `
+                    <option value="${pid}">${pname}</option>
+                `).join('');
+        }
+
+        function renderStockTable() {
+            const tableBody = document.getElementById('stockTableBody');
+            const productFilter = document.getElementById('stockProductFilter').value;
+            const levelFilter = document.getElementById('stockLevelFilter').value;
+
+            let stocks = VortexAdmin.getStocks();
+
+            stocks = stocks.filter(s => {
+                if (productFilter !== 'ALL' && s.productId !== productFilter && String(s.rawProductId) !== productFilter) return false;
+                if (levelFilter === 'CRITICAL' && s.stocks_remaining > (s.threshold || 5)) return false;
+                if (levelFilter === 'IN_STOCK' && s.stocks_remaining <= (s.threshold || 5)) return false;
+                return true;
+            });
+
+            document.getElementById('stockRecordCount').textContent = `${stocks.length} Permutations Filtered`;
+
+            if (stocks.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--admin-muted); padding: 24px;">No stock rows found for selected filter.</td></tr>`;
+                return;
+            }
+
+            tableBody.innerHTML = stocks.map(s => {
+                const isCritical = s.stocks_remaining <= (s.threshold || 5);
+                const isDepleted = s.stocks_remaining === 0;
+
+                return `
+                    <tr>
+                        <td style="font-family: monospace; color: #828699;">#${s.id}</td>
+                        <td style="font-weight: 700; color: #fff;">${s.productName}</td>
+                        <td>${s.color}</td>
+                        <td style="font-family: monospace; font-weight: 700; color: #60a5fa;">${s.size}</td>
+                        <td style="font-family: monospace; font-size: 1.05rem; font-weight: 800; color: ${isCritical ? '#f59e0b' : '#fff'};">
+                            ${s.stocks_remaining}
+                        </td>
+                        <td>
+                            <span style="
+                                display: inline-block;
+                                padding: 2px 8px;
+                                border-radius: 4px;
+                                font-size: 0.68rem;
+                                font-weight: 700;
+                                text-transform: uppercase;
+                                background: ${isDepleted ? 'rgba(244, 63, 94, 0.15)' : isCritical ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.15)'};
+                                color: ${isDepleted ? '#fda4af' : isCritical ? '#f59e0b' : '#10b981'};
+                            ">
+                                ${isDepleted ? 'SOLD OUT' : isCritical ? 'CRITICAL LOW' : 'OPTIMAL'}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: inline-flex; gap: 4px;">
+                                <button class="admin-btn sm secondary" title="Deduct 1 Unit" onclick="quickStockDelta(${s.id}, -1)">-1</button>
+                                <button class="admin-btn sm secondary" title="Add 5 Units" onclick="quickStockDelta(${s.id}, 5)">+5</button>
+                                <button class="admin-btn sm secondary" title="Add 10 Units" onclick="quickStockDelta(${s.id}, 10)">+10</button>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <button class="admin-btn sm" onclick="openStockModal(${s.id})">
+                                Adjust Value
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function quickStockDelta(id, delta) {
+            const stocks = VortexAdmin.getStocks();
+            const s = stocks.find(i => i.id === id);
+            if (s) {
+                const newQty = Math.max(0, s.stocks_remaining + delta);
+                await VortexAdmin.updateStockQuantity(id, newQty);
+                VortexAdmin.toast(`Row #${id} (${s.productName} ${s.size}): ${newQty} units`);
+                await VortexAdmin.fetchStocks();
+                renderStockTable();
+            }
+        }
+
+        function openStockModal(id) {
+            const stocks = VortexAdmin.getStocks();
+            const s = stocks.find(i => i.id === id);
+            if (!s) return;
+
+            document.getElementById('modalStockId').value = s.id;
+            document.getElementById('modalStockProductName').textContent = s.productName;
+            document.getElementById('modalStockVariant').textContent = `Colorway: ${s.color} // Size Permutation: ${s.size} (Current: ${s.stocks_remaining})`;
+            document.getElementById('modalStockInput').value = s.stocks_remaining;
+
+            document.getElementById('stockModal').classList.add('open');
+        }
+
+        function closeStockModal() {
+            document.getElementById('stockModal').classList.remove('open');
+        }
+
+        function closeStockModalOnBackdrop(e) {
+            if (e.target.id === 'stockModal') closeStockModal();
+        }
+
+        async function handleStockFormSubmit(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('modalStockId').value, 10);
+            const newQty = parseInt(document.getElementById('modalStockInput').value, 10);
+            const reason = document.getElementById('modalStockReason').value;
+
+            await VortexAdmin.updateStockQuantity(id, newQty);
+            VortexAdmin.toast(`Row #${id} calibrated to ${newQty} units [Reason: ${reason}]`);
+
+            closeStockModal();
+            await VortexAdmin.fetchStocks();
+            renderStockTable();
+        }
+
+        function exportStockCSV() {
+            const stocks = VortexAdmin.getStocks();
+            let csv = 'Stock_Row_ID,Product_ID,Product_Name,Colorway,Size,Stocks_Remaining,Health_Status\n';
+            stocks.forEach(s => {
+                const status = s.stocks_remaining === 0 ? 'SOLD_OUT' : s.stocks_remaining <= (s.threshold || 5) ? 'CRITICAL_LOW' : 'OPTIMAL';
+                csv += `${s.id},"${s.productId}","${s.productName}","${s.color}","${s.size}",${s.stocks_remaining},${status}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `vortex_inventory_audit_${new Date().toISOString().split('T')[0]}.csv`);
+            a.click();
+            VortexAdmin.toast('Inventory audit CSV exported successfully');
+        }
+
+        async function openAddStockModal() {
+            const products = await VortexAdmin.fetchProducts();
+            const prodSelect = document.getElementById('newStockProduct');
+            if (prodSelect && Array.isArray(products)) {
+                prodSelect.innerHTML = products.map(p => `
+                    <option value="${p.id}">${p.sku || ('VTX-' + p.id)}: ${p.title || p.name}</option>
+                `).join('');
+            }
+            document.getElementById('addStockModal').classList.add('open');
+        }
+
+        function closeAddStockModal() {
+            document.getElementById('addStockModal').classList.remove('open');
+        }
+
+        function closeAddStockModalOnBackdrop(e) {
+            if (e.target.id === 'addStockModal') closeAddStockModal();
+        }
+
+        async function handleAddStockFormSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('saveStockRowBtn');
+            btn.disabled = true;
+            btn.textContent = 'Inserting into MySQL...';
+
+            const productId = parseInt(document.getElementById('newStockProduct').value, 10);
+            const colorId = parseInt(document.getElementById('newStockColor').value, 10);
+            const sizeId = parseInt(document.getElementById('newStockSize').value, 10);
+            const quantity = parseInt(document.getElementById('newStockQuantity').value, 10);
+
+            try {
+                const res = await fetch('../api/admin/stocks', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'create',
+                        productId: productId,
+                        colorId: colorId,
+                        sizeId: sizeId,
+                        quantity: quantity
+                    })
+                });
+                const json = await res.json();
+                if (json && json.status) {
+                    VortexAdmin.toast(json.message || 'Stock variant row added');
+                    closeAddStockModal();
+                    await VortexAdmin.fetchStocks();
+                    populateProductFilterOptions();
+                    renderStockTable();
+                } else {
+                    VortexAdmin.toast(json?.message || 'Failed to add stock row', true);
+                }
+            } catch (err) {
+                VortexAdmin.toast('Network error creating stock row', true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Commit Stock Row';
+            }
+        }
+    </script>
+</body>
+
+</html>

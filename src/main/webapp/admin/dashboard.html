@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store Analytics & Operations Dashboard — VORTEX OS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body class="admin-body">
+
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-brand">
+            <span style="font-weight: 900; letter-spacing: -0.04em; font-size: 1.1rem; color: #fff;">VORTEX</span>
+            <span class="admin-brand-tag">ADMIN OS</span>
+        </div>
+
+        <nav class="admin-nav">
+            <a href="dashboard.html" class="admin-nav-item active">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>Store Analytics</span>
+            </a>
+
+            <a href="product-manager.html" class="admin-nav-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+                <span>Product Manager</span>
+            </a>
+
+            <a href="stock-manager.html" class="admin-nav-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                    </path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+                <span>Stock Control</span>
+            </a>
+
+            <div
+                style="margin: 16px 0 8px 12px; font-size: 0.65rem; font-weight: 800; color: #494d61; letter-spacing: 0.14em; text-transform: uppercase;">
+                Navigation
+            </div>
+
+            <a href="../index.html" class="admin-nav-item" target="_blank">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+                <span>View Storefront ↗</span>
+            </a>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <span style="font-weight: 700; color: #fff; display: block;">Terminal Root</span>
+                    <span style="font-size: 0.65rem; color: #10b981;">● Role: ADMIN</span>
+                </div>
+                <button class="admin-btn sm secondary" onclick="VortexAdmin.logout()">Exit</button>
+            </div>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <span style="font-size: 0.85rem; font-weight: 700; color: #fff;">Operational Overview</span>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <div style="margin-bottom: 28px;">
+                <h1 style="font-size: 1.6rem; font-weight: 800; color: #ffffff; letter-spacing: -0.02em;">Store
+                    Analytics & Operations</h1>
+                <p style="font-size: 0.82rem; color: var(--admin-muted); margin-top: 4px;">Live financial metrics, order
+                    triage, and stock depletion monitors.</p>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <span class="kpi-title">Gross Revenue</span>
+                    <span class="kpi-value" id="kpiRevenue">Rs. 0.00</span>
+                    <span class="kpi-badge up">Total</span>
+                </div>
+
+                <div class="kpi-card">
+                    <span class="kpi-title">Dispatched Orders</span>
+                    <span class="kpi-value" id="kpiOrders">0</span>
+                    <span class="kpi-badge up">Total Completed Transactions</span>
+                </div>
+
+                <div class="kpi-card">
+                    <span class="kpi-title">Active Warehouse Stock</span>
+                    <span class="kpi-value" id="kpiActiveStock">0 Units</span>
+                    <span class="kpi-badge up">Inventory Units Remaining</span>
+                </div>
+
+                <div class="kpi-card">
+                    <span class="kpi-title">Low Stock Alerts</span>
+                    <span class="kpi-value" style="color: #f59e0b;" id="kpiLowStockCount">0 Units</span>
+                    <a href="stock-manager.html" class="kpi-badge alert" style="text-decoration: none;">
+                        ⚠ Restock Action Required →
+                    </a>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 28px;">
+
+
+                <div class="admin-card" style="margin-bottom: 0;">
+                    <div class="admin-card-header">
+                        <span class="admin-card-title">Volume by Category</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 14px; font-size: 0.75rem;">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                <span>Heavyweight Pima Tees</span>
+                                <span style="font-weight: 700; color: #fff;">45%</span>
+                            </div>
+                            <div style="height: 6px; background: #1e2029; border-radius: 3px; overflow: hidden;">
+                                <div style="width: 45%; height: 100%; background: #3b82f6;"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                <span>Sportswear Core Matrix</span>
+                                <span style="font-weight: 700; color: #fff;">28%</span>
+                            </div>
+                            <div style="height: 6px; background: #1e2029; border-radius: 3px; overflow: hidden;">
+                                <div style="width: 28%; height: 100%; background: #10b981;"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                <span>Capsule Outerwear</span>
+                                <span style="font-weight: 700; color: #fff;">18%</span>
+                            </div>
+                            <div style="height: 6px; background: #1e2029; border-radius: 3px; overflow: hidden;">
+                                <div style="width: 18%; height: 100%; background: #f59e0b;"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                <span>Technical Bottoms</span>
+                                <span style="font-weight: 700; color: #fff;">9%</span>
+                            </div>
+                            <div style="height: 6px; background: #1e2029; border-radius: 3px; overflow: hidden;">
+                                <div style="width: 9%; height: 100%; background: #8b5cf6;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <div>
+                        <span class="admin-card-title">Recent Client Orders & Status Management</span>
+                        <p style="font-size: 0.75rem; color: var(--admin-muted); margin-top: 2px;">Change order status
+                            dynamically to update customer tracking.</p>
+                    </div>
+                    <span style="font-size: 0.72rem; color: #828699;" id="ordersCountBadge">Loading orders...</span>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Allocation Items</th>
+                                <th>Settled Total</th>
+                                <th>Date</th>
+                                <th>Fulfillment Status</th>
+                                <th>Status Control</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminOrdersTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <div>
+                        <span class="admin-card-title">Critical Low-Stock Alerts (Threshold &le; 5 Units)</span>
+                        <p style="font-size: 0.75rem; color: var(--admin-muted); margin-top: 2px;">Items flagged below
+                            threshold in the <code>stock</code> table.</p>
+                    </div>
+                    <a href="stock-manager.html" class="admin-btn sm">Open Stock Manager →</a>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Product Name</th>
+                                <th>Colorway</th>
+                                <th>Size</th>
+                                <th>Stocks Remaining</th>
+                                <th>Deficit Status</th>
+                                <th>Immediate Quick Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lowStockTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="admin.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            renderClock();
+            setInterval(renderClock, 1000);
+            initDashboard();
+        });
+
+        function renderClock() {
+            const clock = document.getElementById('liveClock');
+            if (clock) {
+                const now = new Date();
+                clock.textContent = now.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+            }
+        }
+
+        async function initDashboard() {
+            const analytics = await VortexAdmin.fetchAnalytics();
+            if (analytics) {
+                const revEl = document.getElementById('kpiRevenue');
+                if (revEl) revEl.textContent = VortexAdmin.formatMoney(analytics.totalRevenue);
+
+                const ordersEl = document.getElementById('kpiOrders');
+                if (ordersEl) ordersEl.textContent = analytics.totalOrders;
+
+                const stockEl = document.getElementById('kpiActiveStock');
+                if (stockEl) stockEl.textContent = `${analytics.activeStockUnits} Units`;
+
+                const lowEl = document.getElementById('kpiLowStockCount');
+                if (lowEl) lowEl.textContent = `${analytics.criticalLowStockCount} Units`;
+
+                renderOrdersTable(analytics.orders || []);
+                renderLowStockTable(analytics.lowStockItems || []);
+            } else {
+                const orders = VortexAdmin.getOrders();
+                renderOrdersTable(orders);
+                const stocks = VortexAdmin.getStocks();
+                const lowItems = stocks.filter(s => s.stocks_remaining <= (s.threshold || 5));
+                renderLowStockTable(lowItems);
+            }
+        }
+
+        function renderOrdersTable(orders) {
+            const tableBody = document.getElementById('adminOrdersTableBody');
+            const countBadge = document.getElementById('ordersCountBadge');
+            if (countBadge) countBadge.textContent = `Showing ${orders.length} orders`;
+
+            if (!orders || orders.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--admin-muted); padding: 24px;">No active orders recorded yet.</td></tr>`;
+                return;
+            }
+
+            tableBody.innerHTML = orders.map(o => `
+                <tr>
+                    <td style="font-family: monospace; font-weight: 700; color: #fff;">${o.orderId}</td>
+                    <td>
+                        <span style="font-weight: 700; color: #fff; display: block;">${o.customer?.name || 'Client'}</span>
+                        <span style="font-size: 0.7rem; color: #828699;">${o.customer?.email || ''}</span>
+                    </td>
+                    <td>
+                        ${o.items ? o.items.map(i => `${i.title} (x${i.quantity})`).join(', ') : 'products allocation'}
+                    </td>
+                    <td style="font-family: monospace; font-weight: 700; color: #fff;">${VortexAdmin.formatMoney(o.total)}</td>
+                    <td style="color: #828699;">${o.date}</td>
+                    <td>
+                        <span style="
+                            display: inline-block;
+                            padding: 3px 8px;
+                            border-radius: 4px;
+                            font-size: 0.68rem;
+                            font-weight: 700;
+                            text-transform: uppercase;
+                            background: ${o.status === 'COMPLETED' ? 'rgba(16, 185, 129, 0.25)' :
+                    o.status === 'DELIVERED' ? 'rgba(16, 185, 129, 0.15)' :
+                        o.status === 'SHIPPED' ? 'rgba(59, 130, 246, 0.15)' :
+                            o.status === 'CANCELLED' ? 'rgba(244, 63, 94, 0.15)' : 'rgba(245, 158, 11, 0.15)'
+                };
+                            color: ${o.status === 'COMPLETED' ? '#34d399' :
+                    o.status === 'DELIVERED' ? '#10b981' :
+                        o.status === 'SHIPPED' ? '#60a5fa' :
+                            o.status === 'CANCELLED' ? '#f43f5e' : '#f59e0b'
+                };
+                        ">${o.status}</span>
+                    </td>
+                    <td>
+                        <select class="admin-select" style="font-size: 0.72rem; padding: 4px 8px;" onchange="handleOrderStatusChange('${o.orderId}', this.value)">
+                            <option value="PROCESSING" ${o.status === 'PROCESSING' ? 'selected' : ''}>Set: Processing</option>
+                            <option value="SHIPPED" ${o.status === 'SHIPPED' ? 'selected' : ''}>Set: Shipped</option>
+                            <option value="DELIVERED" ${o.status === 'DELIVERED' ? 'selected' : ''}>Set: Delivered</option>
+                            <option value="COMPLETED" ${o.status === 'COMPLETED' ? 'selected' : ''}>Set: Completed</option>
+                            <option value="CANCELLED" ${o.status === 'CANCELLED' ? 'selected' : ''}>Set: Cancelled</option>
+                        </select>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function handleOrderStatusChange(orderId, newStatus) {
+            await VortexAdmin.updateOrderStatus(orderId, newStatus);
+            VortexAdmin.toast(`Order ${orderId} updated to ${newStatus}`);
+            await initDashboard();
+        }
+
+        function renderLowStockTable(lowItems) {
+            const tableBody = document.getElementById('lowStockTableBody');
+            if (!lowItems || lowItems.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #10b981; padding: 24px;">✓ All inventory levels are optimal.</td></tr>`;
+                return;
+            }
+
+            tableBody.innerHTML = lowItems.map(item => `
+                <tr>
+                    <td style="font-weight: 700; color: #fff;">${item.productName}</td>
+                    <td>${item.color}</td>
+                    <td style="font-family: monospace; font-weight: 700;">${item.size}</td>
+                    <td style="font-family: monospace; font-weight: 800; color: #f59e0b; font-size: 0.95rem;">
+                        ${item.stocks_remaining} units
+                    </td>
+                    <td>
+                        <span style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; padding: 2px 8px; border-radius: 4px; font-size: 0.68rem; font-weight: 700;">
+                            CRITICAL (Limit 5)
+                        </span>
+                    </td>
+                    <td>
+                        <button class="admin-btn sm secondary" onclick="quickRestockStockItem(${item.id}, ${item.stocks_remaining})">
+                            + Restock 10 Units
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function quickRestockStockItem(stockId, currentQty) {
+            await VortexAdmin.updateStockQuantity(stockId, currentQty + 10);
+            VortexAdmin.toast(`Restocked 10 units in stock table`);
+            await initDashboard();
+        }
+    </script>
+</body>
+
+</html>

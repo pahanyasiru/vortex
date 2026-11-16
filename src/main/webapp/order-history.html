@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order History & Logistics Tracking — VORTEX</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        vortexDark: '#0a0a0c',
+                        vortexLight: '#f6f6f7',
+                        vortexMuted: '#888892',
+                        vortexSubtle: '#575760',
+                        vortexBorder: '#eaeaea'
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="store.css">
+</head>
+<body class="bg-[#fcfcfd] text-vortexDark font-sans antialiased overflow-x-hidden">
+
+    <header class="site-header" id="header">
+        <div class="w-full max-w-7xl mx-auto flex items-center justify-between">
+            <a href="index.html" class="brand-logo">
+                <img src="vortex logo2.png" alt="VORTEX" class="h-6 md:h-7 w-auto object-contain">
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="shop.html?category=sportswear" class="nav-item">Sportswear</a></li>
+                <li><a href="shop.html?category=tees" class="nav-item">Heavyweight Tees</a></li>
+                <li><a href="shop.html?category=outerwear" class="nav-item">Designer Capsule</a></li>
+                <li><a href="shop.html" class="nav-item">Catalog</a></li>
+                <li><a href="auth.html" class="nav-item" id="nav-auth-btn">SIGN IN</a></li>
+            </ul>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <a href="auth.html" class="action-btn nav-user-btn" id="navUserBtn" title="Account / Sign In" onclick="handleNavUserClick(event)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </a>
+
+                <a href="cart.html" class="action-btn" title="Shopping Bag">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span class="action-badge" id="cartBadge">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <nav class="vtx-breadcrumbs">
+            <a href="index.html">Home</a>
+            <span class="sep">/</span>
+            <a href="profile.html">Client Dashboard</a>
+            <span class="sep">/</span>
+            <span class="current">Order History</span>
+        </nav>
+
+        <div class="vtx-section-header flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div>
+                <span class="vtx-eyebrow">Client Manifest</span>
+                <h1 class="vtx-page-title">Order History</h1>
+                <p class="vtx-page-sub">Review completed allocations, track courier checkpoint events, and retrieve invoices.</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <select id="orderStatusFilter" class="vtx-select text-xs font-bold uppercase tracking-wider" onchange="renderOrders()">
+                    <option value="all">All Allocations</option>
+                    <option value="PROCESSING">Processing</option>
+                    <option value="SHIPPED">In Transit / Shipped</option>
+                    <option value="DELIVERED">Delivered</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="ordersListContainer" class="space-y-6">
+        </div>
+
+        <div id="emptyOrdersState" class="hidden text-center py-20 border border-gray-200 rounded-lg bg-white">
+            <h3 class="text-base font-bold uppercase tracking-wider mb-2">No Past Orders Found</h3>
+            <p class="text-xs text-gray-500 mb-6">You have no order records under the current filter selection.</p>
+            <a href="shop.html" class="vtx-btn">Browse Collection →</a>
+        </div>
+    </main>
+
+    <footer class="site-footer mt-24">
+        <div class="footer-inner">
+            <div class="footer-copy">
+                &copy; 2026 VORTEX APPAREL. ALL RIGHTS RESERVED.
+            </div>
+            <ul class="footer-links">
+                <li><a href="shop.html" class="footer-link">Catalog</a></li>
+                <li><a href="profile.html" class="footer-link">Client Profile</a></li>
+                <li><a href="admin/admin-login.html" class="footer-link">Admin Console</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script src="cart.js"></script>
+    <script>
+        let liveOrders = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initOrderHistory();
+            renderOrders();
+            fetchLiveOrders();
+        });
+
+        async function fetchLiveOrders() {
+            try {
+                const res = await fetch('api/orders');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.status && Array.isArray(data.data)) {
+                        liveOrders = data.data;
+                        renderOrders();
+                    }
+                }
+            } catch (e) {
+            }
+        }
+
+        function initOrderHistory() {
+            try {
+                const stored = localStorage.getItem('vortex_orders');
+                if (stored && (stored.includes('VTX-2026-89412') || stored.includes('Alexander Vance'))) {
+                    localStorage.removeItem('vortex_orders');
+                }
+            } catch (e) {
+            }
+        }
+
+        function getOrders() {
+            if (liveOrders) {
+                return liveOrders;
+            }
+            try {
+                return JSON.parse(localStorage.getItem('vortex_orders') || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('ordersListContainer');
+            const emptyState = document.getElementById('emptyOrdersState');
+            const filter = document.getElementById('orderStatusFilter').value;
+
+            let orders = getOrders();
+            if (filter !== 'all') {
+                orders = orders.filter(o => o.status === filter);
+            }
+
+            if (orders.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            container.innerHTML = orders.map((order, idx) => {
+                const statusBadgeClass = {
+                    DELIVERED: 'status-delivered',
+                    SHIPPED: 'status-shipped',
+                    PROCESSING: 'status-processing',
+                    PENDING: 'status-pending',
+                    CANCELLED: 'status-cancelled'
+                }[order.status] || 'status-processing';
+
+                const isDelivered = order.status === 'DELIVERED';
+                const isShipped = order.status === 'SHIPPED' || isDelivered;
+
+                return `
+                    <div class="vtx-order-card">
+                        <div class="vtx-order-header">
+                            <div class="vtx-order-meta-grid">
+                                <div class="vtx-order-meta-item">
+                                    <span class="label">Manifest Reference</span>
+                                    <span class="val font-mono">${order.orderId}</span>
+                                </div>
+                                <div class="vtx-order-meta-item">
+                                    <span class="label">Date Executed</span>
+                                    <span class="val">${order.date}</span>
+                                </div>
+                                <div class="vtx-order-meta-item">
+                                    <span class="label">Total Settled</span>
+                                    <span class="val font-bold">${window.VortexCart ? window.VortexCart.formatMoney(order.total) : ('Rs. ' + order.total.toFixed(2))}</span>
+                                </div>
+                                <div class="vtx-order-meta-item">
+                                    <span class="label">Payment Protocol</span>
+                                    <span class="val text-xs uppercase">${order.paymentMethod}</span>
+                                </div>
+                            </div>
+                            <span class="vtx-badge ${statusBadgeClass}">${order.status}</span>
+                        </div>
+
+                        <div class="vtx-order-body">
+                            <div class="vtx-tracker-bar">
+                                <div class="vtx-tracker-line">
+                                    <div class="vtx-tracker-fill" style="width: ${isDelivered ? '100%' : isShipped ? '66%' : '33%'};"></div>
+                                </div>
+
+                                <div class="vtx-tracker-step completed">
+                                    <div class="vtx-tracker-circle">✓</div>
+                                    <span class="vtx-tracker-label">Confirmed</span>
+                                </div>
+
+                                <div class="vtx-tracker-step ${isShipped ? 'completed' : 'active'}">
+                                    <div class="vtx-tracker-circle">${isShipped ? '✓' : '2'}</div>
+                                    <span class="vtx-tracker-label">In Transit</span>
+                                </div>
+
+                                <div class="vtx-tracker-step ${isDelivered ? 'completed' : ''}">
+                                    <div class="vtx-tracker-circle">${isDelivered ? '✓' : '3'}</div>
+                                    <span class="vtx-tracker-label">Delivered</span>
+                                </div>
+                            </div>
+
+                            <div class="divide-y divide-gray-100 mb-6">
+                                ${order.items.map(item => `
+                                    <div class="py-3 flex items-center justify-between gap-4">
+                                        <div class="flex items-center gap-3">
+                                            <img src="${item.image}" alt="${item.title}" class="w-12 h-14 object-cover rounded border border-gray-200">
+                                            <div>
+                                                <h4 class="font-bold text-xs">${item.title}</h4>
+                                                <p class="text-[11px] text-gray-500">${item.color} • Size ${item.size} • Qty ${item.quantity}</p>
+                                                <p class="text-[10px] text-gray-400 font-mono">SKU: ${item.sku || 'VTX-ITEM'}</p>
+                                            </div>
+                                        </div>
+                                        <div class="text-right font-mono text-xs font-bold">
+                                            ${window.VortexCart ? window.VortexCart.formatMoney(item.price * item.quantity) : ('Rs. ' + (item.price * item.quantity).toFixed(2))}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-gray-100 text-xs text-gray-600">
+                                <div>
+                                    <span class="text-gray-400 font-bold uppercase tracking-wider block">Delivered To:</span>
+                                    <span>${order.customer?.address || '45 Galle Road, Suite 4B, Colombo 03'}</span>
+                                    <span class="font-mono text-gray-400 ml-2">(${order.trackingCode})</span>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <button class="vtx-btn outline sm" onclick="printOrderInvoice('${order.orderId}')">
+                                        Download Invoice
+                                    </button>
+                                    <button class="vtx-btn sm" onclick="reorderItems('${order.orderId}')">
+                                        Reorder Selection
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function reorderItems(orderId) {
+            const orders = getOrders();
+            const order = orders.find(o => o.orderId === orderId);
+            if (!order || !window.VortexCart) return;
+
+            order.items.forEach(item => {
+                window.VortexCart.addToCart({
+                    id: item.id,
+                    sku: item.sku,
+                    title: item.title,
+                    price: item.price,
+                    image: item.image,
+                    size: item.size,
+                    color: item.color,
+                    quantity: item.quantity,
+                    maxStock: 25
+                });
+            });
+
+            window.VortexCart.showToast(`Re-added ${order.items.length} pieces to bag`, 'success');
+            setTimeout(() => {
+                window.location.href = 'cart.html';
+            }, 600);
+        }
+
+        function printOrderInvoice(orderId) {
+            window.VortexCart.showToast(`Generating official PDF invoice for ${orderId}...`, 'info');
+            setTimeout(() => window.print(), 300);
+        }
+    </script>
+</body>
+</html>

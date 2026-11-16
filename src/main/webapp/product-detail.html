@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piece Specifications — VORTEX</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        vortexDark: '#0a0a0c',
+                        vortexLight: '#f6f6f7',
+                        vortexMuted: '#888892',
+                        vortexSubtle: '#575760',
+                        vortexBorder: '#eaeaea'
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="style.css?v=2.1">
+    <link rel="stylesheet" href="store.css?v=2.1">
+</head>
+
+<body class="bg-white text-vortexDark font-sans antialiased overflow-x-hidden">
+
+    <header class="site-header" id="header">
+        <div class="w-full max-w-7xl mx-auto flex items-center justify-between">
+            <a href="index.html" class="brand-logo">
+                <img src="vortex logo2.png" alt="VORTEX" class="h-6 md:h-7 w-auto object-contain">
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="shop.html?category=sportswear" class="nav-item">Sportswear</a></li>
+                <li><a href="shop.html?category=tees" class="nav-item">Heavyweight Tees</a></li>
+                <li><a href="shop.html?category=outerwear" class="nav-item">Designer Capsule</a></li>
+                <li><a href="shop.html" class="nav-item">Catalog</a></li>
+                <li><a href="auth.html" class="nav-item" id="nav-auth-btn">SIGN IN</a></li>
+            </ul>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <a href="shop.html" class="action-btn" title="Search">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </a>
+
+                <a href="auth.html" class="action-btn nav-user-btn" id="navUserBtn" title="Account / Sign In"
+                    onclick="handleNavUserClick(event)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </a>
+
+                <a href="cart.html" class="action-btn" title="Shopping Bag">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span class="action-badge" id="cartBadge">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <nav class="vtx-breadcrumbs">
+            <a href="index.html">Home</a>
+            <span class="sep">/</span>
+            <a href="shop.html">Shop</a>
+            <span class="sep">/</span>
+            <span class="current" id="pdpBreadcrumbTitle">Heavyweight Pima Tee</span>
+        </nav>
+
+        <div class="pdp-layout">
+            <div class="pdp-gallery-wrap">
+                <div class="pdp-main-media" id="pdpMainMedia">
+                    <img src="assets/tee.jpg" alt="Product view" id="pdpMainImg" class="pdp-main-img"
+                        onclick="zoomImage(this)">
+                    <span class="vtx-badge dark absolute top-4 left-4" id="pdpBadge">320 GSM Heavyweight</span>
+                </div>
+                <div class="pdp-thumbnails" id="pdpThumbnails">
+                </div>
+            </div>
+
+            <div class="pdp-details-wrap">
+                <span class="vtx-eyebrow" id="pdpCategoryTag">SIGNATURE TOPS // CAPSULE 01</span>
+                <h1 class="vtx-page-title" id="pdpTitle">Heavyweight Pima Tee</h1>
+
+                <div class="pdp-rating-row">
+                    <span class="pdp-rating-stars">★★★★★</span>
+                    <span id="pdpRatingText">4.9 / 5.0 (34 Laboratory Reviews)</span>
+                    <span class="text-xs text-gray-400 ml-2" id="pdpSku">SKU: VTX-001</span>
+                </div>
+
+                <div class="pdp-price-row">
+                    <span class="pdp-price-main" id="pdpPrice">Rs. 14,000.00</span>
+                </div>
+
+                <div class="pdp-installment-box">
+                    <div class="flex items-center justify-between">
+                        <span>Flexible Interest-Free Financing Available:</span>
+                        <span class="text-xs font-bold text-gray-500">0% APR</span>
+                    </div>
+                    <div class="installment-providers">
+                        <span>Or 3 monthly payments of <strong id="pdpInstallmentPrice">Rs. 4,666.67</strong>
+                            with</span>
+                        <span class="koko-badge">KOKO</span>
+                        <span>or</span>
+                        <span class="mint-badge">MINT</span>
+                    </div>
+                </div>
+
+                <div class="pdp-option-group">
+                    <div class="pdp-option-header">
+                        <span class="pdp-option-label">Colorway:</span>
+                        <span class="pdp-option-selected-val" id="selectedColorName">Onyx Black</span>
+                    </div>
+                    <div class="pdp-swatches-row" id="pdpColorSwatches">
+                    </div>
+                </div>
+
+                <div class="pdp-option-group">
+                    <div class="pdp-option-header">
+                        <span class="pdp-option-label">products Dimension (Size):</span>
+                        <button type="button" class="pdp-size-guide-btn" onclick="openSizeGuide()">Fit Guide &
+                            Dimensions →</button>
+                    </div>
+                    <div class="pdp-size-grid pdp-sizes-grid" id="pdpSizeGrid">
+                    </div>
+                </div>
+
+                <div class="pdp-stock-status">
+                    <span class="stock-indicator-dot" id="stockDot"></span>
+                    <span id="stockStatusText" class="text-emerald-600 font-bold">In Stock</span>
+                </div>
+
+                <div class="pdp-actions-row">
+                    <div class="vtx-qty-stepper">
+                        <button class="vtx-stepper-btn" onclick="adjustPdpQty(-1)">−</button>
+                        <input type="text" id="pdpQtyInput" class="vtx-stepper-input" value="1" readonly>
+                        <button class="vtx-stepper-btn" onclick="adjustPdpQty(1)">+</button>
+                    </div>
+
+                    <button class="vtx-btn flex-1" id="addToBagBtn" onclick="handlePdpAddToCart()">
+                        <span id="addBtnText">ADD TO BAG</span>
+                    </button>
+
+                    <button class="vtx-btn secondary" onclick="handleBuyNowDirect()">
+                        INSTANT DISPATCH
+                    </button>
+                </div>
+
+                <div class="pdp-accordion-group">
+                    <div class="pdp-accordion-item">
+                        <button class="pdp-accordion-trigger" onclick="toggleAccordion(this)">
+                            <span>01 / Material Architecture & Composition</span>
+                            <span class="text-lg">−</span>
+                        </button>
+                        <div class="pdp-accordion-content active" id="pdpFabricDesc">
+                            100% Long-Staple Peruvian Pima Cotton. Engineered with zero-torque weave retention to
+                            maintain products structural integrity through repeated wash cycles.
+                        </div>
+                    </div>
+
+                    <div class="pdp-accordion-item">
+                        <button class="pdp-accordion-trigger" onclick="toggleAccordion(this)">
+                            <span>02 / Ergonomic Fit & Silhouettes</span>
+                            <span class="text-lg">+</span>
+                        </button>
+                        <div class="pdp-accordion-content" id="pdpFitDesc">
+                            Architectural boxy fit cut with dropped shoulder seams and structured chest profile.
+                        </div>
+                    </div>
+
+                    <div class="pdp-accordion-item">
+                        <button class="pdp-accordion-trigger" onclick="toggleAccordion(this)">
+                            <span>03 / Logistics, Koko / Mint & Returns</span>
+                            <span class="text-lg">+</span>
+                        </button>
+                        <div class="pdp-accordion-content">
+                            Complimentary express dispatch on all orders over Rs. 25,000. Full refund within 30 days of
+                            delivery provided security seals remain unbroken. Instant split payment via Koko and Mint
+                            Pay at checkout.
+                        </div>
+                    </div>
+
+                    <div class="pdp-accordion-item">
+                        <button class="pdp-accordion-trigger" onclick="toggleAccordion(this)">
+                            <span>04 / Care & Preservation</span>
+                            <span class="text-lg">+</span>
+                        </button>
+                        <div class="pdp-accordion-content">
+                            Machine wash cold (30°C) with like colors inside out. Do not tumble dry. Reshape and dry
+                            flat in shade. Cool iron on reverse side if desired.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section class="mt-28 border-t border-gray-200 pt-16">
+            <span class="vtx-eyebrow">Recommended Pairings</span>
+            <h2 class="vtx-page-title mb-8">Architectural System Synergy</h2>
+            <div class="product-grid" id="relatedGrid">
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-backdrop" id="sizeGuideModal" onclick="closeSizeGuide(event)">
+        <div class="modal-box" style="max-width: 600px; display: block; padding: 32px;">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold uppercase tracking-wider">products Measurements (Inches)</h3>
+                <button class="action-btn text-xl" onclick="closeSizeGuideModal()">✕</button>
+            </div>
+            <table class="w-full text-left text-xs border border-gray-200">
+                <thead class="bg-gray-100 font-bold uppercase tracking-wider">
+                    <tr>
+                        <th class="p-3 border-b">Size</th>
+                        <th class="p-3 border-b">Chest (Width)</th>
+                        <th class="p-3 border-b">Length</th>
+                        <th class="p-3 border-b">Shoulder Drop</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 font-mono">
+                    <tr>
+                        <td class="p-3 font-sans font-bold">Small</td>
+                        <td class="p-3">22.0"</td>
+                        <td class="p-3">28.5"</td>
+                        <td class="p-3">20.5"</td>
+                    </tr>
+                    <tr class="bg-gray-50">
+                        <td class="p-3 font-sans font-bold">Medium</td>
+                        <td class="p-3">23.5"</td>
+                        <td class="p-3">29.5"</td>
+                        <td class="p-3">21.5"</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 font-sans font-bold">Large</td>
+                        <td class="p-3">25.0"</td>
+                        <td class="p-3">30.5"</td>
+                        <td class="p-3">22.5"</td>
+                    </tr>
+                    <tr class="bg-gray-50">
+                        <td class="p-3 font-sans font-bold">X-Large</td>
+                        <td class="p-3">26.5"</td>
+                        <td class="p-3">31.5"</td>
+                        <td class="p-3">23.5"</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="text-[11px] text-gray-500 mt-4 leading-normal">
+                All measurements are taken flat. Our productss feature an architectural relaxed drape. Choose your
+                standard size for the intended silhouette.
+            </p>
+        </div>
+    </div>
+
+    <footer class="site-footer mt-24">
+        <div class="footer-inner">
+            <div class="footer-copy">
+                &copy; 2026 VORTEX APPAREL. ALL RIGHTS RESERVED.
+            </div>
+            <ul class="footer-links">
+                <li><a href="shop.html" class="footer-link">Catalog</a></li>
+                <li><a href="cart.html" class="footer-link">Shopping Bag</a></li>
+                <li><a href="order-history.html" class="footer-link">Track Delivery</a></li>
+                <li><a href="admin/admin-login.html" class="footer-link">Terminal Console</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script src="cart.js"></script>
+    <script>
+        let currentProduct = null;
+        let selectedSize = 'M';
+        let selectedColor = '';
+        let quantity = 1;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const productId = params.get('id') || '1';
+            loadProductDetails(productId);
+
+            window.addEventListener('vortex:catalog-updated', () => {
+                const currentId = new URLSearchParams(window.location.search).get('id') || '1';
+                loadProductDetails(currentId);
+            });
+        });
+
+        async function loadProductDetails(productId) {
+            const cleanId = String(productId || '1').replace(/[^0-9]/g, '') || '1';
+            let p = (window.VortexCart && window.VortexCart.catalog) ? window.VortexCart.catalog.find(item => item.rawId == cleanId || item.id == productId) : null;
+            if (!p) {
+                try {
+                    const res = await fetch(`api/products?id=${cleanId}`);
+                    if (res.ok) {
+                        const json = await res.json();
+                        if (json && json.status && json.data) {
+                            const raw = json.data;
+                            p = {
+                                id: 'vtx-' + String(raw.id).padStart(3, '0'),
+                                rawId: raw.id,
+                                sku: raw.sku || ('VTX-' + String(raw.id).padStart(3, '0')),
+                                title: raw.title || raw.name,
+                                category: raw.category || 'tees',
+                                categoryName: raw.categoryName || 'Signature Tops',
+                                gender: raw.gender || 'unisex',
+                                price: Number(raw.price || 0),
+                                badge: raw.badge || 'Laboratory Edition',
+                                rating: Number(raw.rating || 4.9),
+                                reviewsCount: Number(raw.reviewsCount || 24),
+                                image: raw.image || 'assets/tee.jpg',
+                                gallery: Array.isArray(raw.gallery) && raw.gallery.length > 0 ? raw.gallery : [raw.image || 'assets/tee.jpg'],
+                                description: raw.description || '',
+                                gsm: Number(raw.gsm || 320),
+                                fabric: raw.fabric || '100% Engineered Long-Staple Matrix',
+                                fit: raw.fit || 'Architectural Boxy Cut',
+                                colors: Array.isArray(raw.colors) && raw.colors.length > 0 ? raw.colors : [{ name: 'Onyx Black', hex: '#0a0a0c' }],
+                                sizes: Array.isArray(raw.sizes) && raw.sizes.length > 0 ? raw.sizes : ['S', 'M', 'L', 'XL'],
+                                stock: typeof raw.stock === 'number' ? raw.stock : 25
+                            };
+                        }
+                    }
+                } catch (e) {
+                }
+            }
+            if (!p && window.VortexCart) {
+                p = window.VortexCart.getProductById(productId);
+            }
+            if (!p) return;
+            currentProduct = p;
+
+            document.title = `${currentProduct.title} — VORTEX`;
+            const setTxt = (id, txt) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = txt;
+            };
+            setTxt('pdpBreadcrumbTitle', currentProduct.title);
+            setTxt('pdpTitle', currentProduct.title);
+            setTxt('pdpBadge', currentProduct.badge || 'Laboratory Edition');
+            setTxt('pdpCategoryTag', `${(currentProduct.categoryName || 'Apparel').toUpperCase()} // ${currentProduct.gsm || 320} GSM`);
+            setTxt('pdpSku', `SKU: ${currentProduct.sku || 'VTX-001'}`);
+            setTxt('pdpPrice', window.VortexCart ? window.VortexCart.formatMoney(currentProduct.price) : `Rs. ${Number(currentProduct.price).toLocaleString('en-LK', { minimumFractionDigits: 2 })}`);
+            setTxt('pdpInstallmentPrice', window.VortexCart ? window.VortexCart.formatMoney(currentProduct.price / 3) : `Rs. ${(Number(currentProduct.price) / 3).toLocaleString('en-LK', { minimumFractionDigits: 2 })}`);
+            setTxt('pdpRatingText', `${(currentProduct.rating || 5.0).toFixed(1)} / 5.0 (${currentProduct.reviewsCount || 24} Laboratory Reviews)`);
+            setTxt('pdpFabricDesc', `${currentProduct.fabric || '100% Cotton'}. Engineered with zero-torque weave retention to maintain products structural integrity.`);
+            setTxt('pdpFitDesc', `${currentProduct.fit || 'Ergonomic Boxy Cut'}. ${currentProduct.description || ''}`);
+
+            const mainImg = document.getElementById('pdpMainImg');
+            mainImg.src = currentProduct.image;
+            mainImg.alt = currentProduct.title;
+
+            const thumbWrap = document.getElementById('pdpThumbnails');
+            const gallery = currentProduct.gallery || [currentProduct.image];
+            thumbWrap.innerHTML = gallery.map((imgSrc, i) => `
+                <div class="pdp-thumb-item ${i === 0 ? 'active' : ''}" onclick="switchPdpImage('${imgSrc}', this)">
+                    <img src="${imgSrc}" alt="Thumbnail ${i + 1}">
+                </div>
+            `).join('');
+
+            selectedColor = currentProduct.colors[0]?.name || 'Standard';
+            document.getElementById('selectedColorName').textContent = selectedColor;
+            const swatchesWrap = document.getElementById('pdpColorSwatches');
+            swatchesWrap.innerHTML = currentProduct.colors.map((c, i) => `
+                <button type="button" class="pdp-swatch ${i === 0 ? 'active' : ''}" style="background-color: ${c.hex};" title="${c.name}" onclick="selectColor('${c.name}', this)"></button>
+            `).join('');
+
+            const sizeOrder = ['XS', 'S', 'M', 'L', 'XL', '2XL', 'XXL', '3XL'];
+            const sortedSizes = [...(currentProduct.sizes || [])].sort((a, b) => {
+                const idxA = sizeOrder.indexOf(a);
+                const idxB = sizeOrder.indexOf(b);
+                if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+                if (idxA !== -1) return -1;
+                if (idxB !== -1) return 1;
+                return a.localeCompare(b);
+            });
+            selectedSize = sortedSizes.includes('M') ? 'M' : (sortedSizes[0] || 'M');
+            const sizeWrap = document.getElementById('pdpSizeGrid');
+            sizeWrap.innerHTML = sortedSizes.map(s => `
+                <button type="button" class="pdp-size-btn ${s === selectedSize ? 'active' : ''}" onclick="selectSizeBtn('${s}', this)">${s}</button>
+            `).join('');
+
+            updateStockDisplay();
+            renderRelatedProducts(currentProduct.id);
+        }
+
+        function switchPdpImage(src, thumbEl) {
+            document.getElementById('pdpMainImg').src = src;
+            document.querySelectorAll('.pdp-thumb-item').forEach(t => t.classList.remove('active'));
+            thumbEl.classList.add('active');
+        }
+
+        function selectColor(colorName, swatchEl) {
+            selectedColor = colorName;
+            document.getElementById('selectedColorName').textContent = colorName;
+            document.querySelectorAll('.pdp-swatch').forEach(s => s.classList.remove('active'));
+            swatchEl.classList.add('active');
+            updateStockDisplay();
+        }
+
+        function selectSizeBtn(size, btnEl) {
+            selectedSize = size;
+            document.querySelectorAll('.pdp-size-btn').forEach(b => b.classList.remove('active'));
+            btnEl.classList.add('active');
+            updateStockDisplay();
+        }
+
+        let liveStockRemaining = 25;
+
+        async function updateStockDisplay() {
+            if (!currentProduct) return;
+            const badge = document.getElementById('stockStatusText');
+            const dot = document.getElementById('stockDot');
+            const addBtn = document.getElementById('addToBagBtn');
+            const qtyInput = document.getElementById('pdpQtyInput');
+
+            let stockRemaining = currentProduct.stock || 0;
+
+            try {
+                const prodId = currentProduct.rawId || currentProduct.id;
+                const cleanId = String(prodId).replace(/[^0-9]/g, '');
+                const url = `api/stock?productId=${cleanId}&color=${encodeURIComponent(selectedColor)}&size=${encodeURIComponent(selectedSize)}`;
+                const res = await fetch(url);
+                if (res.ok) {
+                    const json = await res.json();
+                    if (json && json.status && json.data) {
+                        stockRemaining = typeof json.data.stocks_remaining === 'number' ? json.data.stocks_remaining : (json.data.stocksRemaining || 0);
+                    }
+                }
+            } catch (err) {
+            }
+
+            liveStockRemaining = stockRemaining;
+
+            if (stockRemaining <= 0) {
+                badge.textContent = 'Out of Stock / Restock Pending';
+                badge.className = 'text-red-600 font-bold';
+                dot.style.backgroundColor = '#dc2626';
+                if (addBtn) addBtn.disabled = true;
+                if (qtyInput) {
+                    qtyInput.setAttribute('max', '0');
+                    qtyInput.value = '0';
+                }
+                quantity = 0;
+            } else if (stockRemaining <= 5) {
+                badge.textContent = `Low Stock — Only ${stockRemaining} units remaining`;
+                badge.className = 'text-amber-600 font-bold';
+                dot.style.backgroundColor = '#f59e0b';
+                if (addBtn) addBtn.disabled = false;
+                if (qtyInput) {
+                    qtyInput.setAttribute('max', stockRemaining.toString());
+                    if (parseInt(qtyInput.value) > stockRemaining || parseInt(qtyInput.value) <= 0) {
+                        qtyInput.value = '1';
+                        quantity = 1;
+                    }
+                }
+            } else {
+                badge.textContent = `In Stock (${stockRemaining} units)`;
+                badge.className = 'text-emerald-600 font-bold';
+                dot.style.backgroundColor = 'var(--vtx-emerald)';
+                if (addBtn) addBtn.disabled = false;
+                if (qtyInput) {
+                    qtyInput.setAttribute('max', stockRemaining.toString());
+                    if (parseInt(qtyInput.value) > stockRemaining || parseInt(qtyInput.value) <= 0) {
+                        qtyInput.value = '1';
+                        quantity = 1;
+                    }
+                }
+            }
+        }
+
+        function adjustPdpQty(delta) {
+            const maxLimit = liveStockRemaining > 0 ? liveStockRemaining : (currentProduct ? currentProduct.stock : 25);
+            if (maxLimit <= 0) {
+                quantity = 0;
+                document.getElementById('pdpQtyInput').value = 0;
+                return;
+            }
+            quantity = Math.max(1, quantity + delta);
+            if (quantity > maxLimit) {
+                quantity = maxLimit;
+                if (window.VortexCart && window.VortexCart.showToast) {
+                    window.VortexCart.showToast(`Max available stock is ${maxLimit}`, 'warning');
+                }
+            }
+            document.getElementById('pdpQtyInput').value = quantity;
+        }
+
+        async function handlePdpAddToCart() {
+            if (!currentProduct || !window.VortexCart) return;
+
+            if (liveStockRemaining <= 0) {
+                if (window.VortexCart.showToast) window.VortexCart.showToast('Selected variant is out of stock', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('addToBagBtn');
+            const btnText = document.getElementById('addBtnText');
+            btn.disabled = true;
+            btnText.textContent = 'SYNCHRONIZING...';
+
+            window.VortexCart.addToCart({
+                id: currentProduct.id,
+                rawId: currentProduct.rawId || currentProduct.id,
+                sku: `${currentProduct.sku}-${selectedSize}`,
+                title: currentProduct.title,
+                price: currentProduct.price,
+                image: currentProduct.image,
+                size: selectedSize,
+                color: selectedColor,
+                quantity: quantity,
+                maxStock: liveStockRemaining
+            });
+
+            setTimeout(() => {
+                btn.disabled = false;
+                btnText.textContent = 'ADD TO BAG';
+            }, 400);
+        }
+
+        function handleBuyNowDirect() {
+            handlePdpAddToCart();
+            setTimeout(() => {
+                window.location.href = 'checkout.html';
+            }, 300);
+        }
+
+        function toggleAccordion(btn) {
+            const content = btn.nextElementSibling;
+            const icon = btn.querySelector('span:last-child');
+            const isOpen = content.classList.contains('active');
+
+            if (isOpen) {
+                content.classList.remove('active');
+                icon.textContent = '+';
+            } else {
+                content.classList.add('active');
+                icon.textContent = '−';
+            }
+        }
+
+        function renderRelatedProducts(currentId) {
+            const container = document.getElementById('relatedGrid');
+            if (!container || !window.VortexCart) return;
+
+            const others = window.VortexCart.catalog.filter(p => p.id !== currentId).slice(0, 3);
+            container.innerHTML = others.map(p => `
+                <div class="product-card">
+                    <div class="product-card-media">
+                        <span class="vtx-badge product-card-badge">${p.badge}</span>
+                        <a href="product-detail.html?id=${p.id}">
+                            <img src="${p.image}" alt="${p.title}" class="product-card-img" loading="lazy">
+                        </a>
+                    </div>
+                    <div class="product-card-content">
+                        <span class="product-card-cat">${p.categoryName}</span>
+                        <h4 class="product-card-title">
+                            <a href="product-detail.html?id=${p.id}">${p.title}</a>
+                        </h4>
+                        <div class="product-card-price-row">
+                            <span class="product-card-price">${window.VortexCart.formatMoney(p.price)}</span>
+                            <a href="product-detail.html?id=${p.id}" class="text-xs font-bold uppercase underline">View Piece →</a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openSizeGuide() {
+            document.getElementById('sizeGuideModal')?.classList.add('open');
+        }
+        function closeSizeGuideModal() {
+            document.getElementById('sizeGuideModal')?.classList.remove('open');
+        }
+        function closeSizeGuide(e) {
+            if (e.target.id === 'sizeGuideModal') closeSizeGuideModal();
+        }
+        function zoomImage(img) {
+            img.style.transform = img.style.transform === 'scale(1.5)' ? 'scale(1)' : 'scale(1.5)';
+        }
+    </script>
+</body>
+
+</html>
